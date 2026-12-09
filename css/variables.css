@@ -1,0 +1,51 @@
+/* =========================================================
+   KASERA - DESIGN TOKENS & VARIABLES
+   Tema: Buku Kas Biru-Kuning Ramah UMKM (Service & Educate)
+   ========================================================= */
+
+:root {
+  /* Warna Utama */
+  --blue-600: #0074E8;
+  --blue-500: #1896FF;
+  --blue-400: #3DB2FF;
+  --blue-100: #E5F2FF;
+  --blue-50: #F2F8FF;
+  --blue-shadow: #0058B8;
+
+  /* Aksen Kuning (Tombol +, Highlight, PRO) */
+  --yellow-500: #F5B800;
+  --yellow-400: #FFD43B;
+  --yellow-100: #FFF7D6;
+  --yellow-shadow: #D49B00;
+
+  /* Teks & Netral */
+  --navy-900: #0B2863;
+  --navy-700: #28457A;
+  --slate-500: #647BA3;
+  --slate-400: #8DA2C4;
+  --border-soft: #D7E8FF;
+  --border-strong: #C2DCFF;
+  --surface: #FFFFFF;
+  --bg-page: #EAF4FF;
+
+  /* Status Semantik */
+  --green-600: #119955;
+  --green-100: #E4F8EC;
+  --red-600: #DC3545;
+  --red-100: #FDEAEA;
+  --amber-700: #B4690E;
+  --amber-100: #FFF3D1;
+
+  /* Tipografi & Radius */
+  --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+
+  /* Bayangan 3D Lembut Khas Kasera */
+  --shadow-card: 0 4px 14px rgba(11, 40, 99, 0.06), 0 3px 0 #D8E9FF;
+  --shadow-nav: 0 10px 28px rgba(11, 40, 99, 0.14), 0 2px 0 #D7E8FF;
+  --shadow-btn-blue: 0 4px 0 var(--blue-shadow), 0 8px 16px rgba(0, 116, 232, 0.25);
+  --shadow-btn-yellow: 0 4px 0 var(--yellow-shadow), 0 8px 16px rgba(245, 184, 0, 0.3);
+}

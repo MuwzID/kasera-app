@@ -1,0 +1,853 @@
+/* --- 1. LAYAR MASUK (LOGIN) --- */
+.login-screen {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.login-screen::-webkit-scrollbar {
+  display: none;
+}
+
+.login-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px 20px 10px;
+}
+
+.login-logo {
+  width: 78px;
+  height: 78px;
+  border-radius: 20px;
+  box-shadow: 0 10px 24px rgba(0, 116, 232, 0.25);
+  margin-bottom: 10px;
+}
+
+.login-brand {
+  font-size: 29px;
+  font-weight: 800;
+  color: var(--blue-600);
+  letter-spacing: -0.7px;
+}
+
+.login-tagline {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--slate-500);
+  margin-top: 3px;
+}
+
+.login-badge-se {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue-600);
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.login-card {
+  flex-shrink: 0;
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  padding: 18px 20px 20px;
+  box-shadow: 0 -10px 28px rgba(11, 40, 99, 0.08);
+}
+
+.login-card h2 {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.login-card .input-group {
+  margin-bottom: 10px;
+}
+
+.login-card .input-field {
+  padding: 10px 13px;
+  font-size: 14px;
+}
+
+.login-hint {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--slate-500);
+  line-height: 1.4;
+}
+
+/* --- 2. BERANDA --- */
+.greeting-block {
+  margin-bottom: 12px;
+}
+
+.greeting-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.greeting-sub {
+  font-size: 12.5px;
+  color: var(--slate-500);
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+/* Kartu Pemasukan & Pengeluaran Jadi Satu Tempat di Dashboard */
+.cashflow-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.cashflow-box {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 15px;
+  padding: 10px 11px;
+}
+
+.cashflow-box span {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  display: block;
+}
+
+.cashflow-box strong {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+  display: block;
+  margin-top: 3px;
+}
+
+.cashflow-box small {
+  font-size: 10px;
+  color: var(--yellow-400);
+  font-weight: 700;
+}
+
+.hero-quick-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.hero-btn {
+  border: none;
+  border-radius: 13px;
+  padding: 9px 6px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 0.12s ease;
+}
+
+.hero-btn:active {
+  transform: scale(0.96);
+}
+
+.hero-btn-yellow {
+  background: linear-gradient(180deg, #FFE066 0%, #F5B800 100%);
+  color: var(--navy-900);
+  box-shadow: 0 3px 0 #C48F00;
+}
+
+.hero-btn-glass {
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate-500);
+}
+
+.card-blue .stat-label {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: 800;
+  margin-top: 5px;
+  letter-spacing: -0.4px;
+}
+
+.stat-meta {
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 5px;
+  color: var(--slate-500);
+}
+
+.mini-stat-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+/* Kartu Lebar Stok Barang Dagang */
+.stok-banner {
+  margin: 12px 0;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 22px;
+  padding: 14px 15px;
+  box-shadow: var(--shadow-card);
+}
+
+.stok-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.stok-chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.stok-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.stok-mini-card {
+  flex: 0 0 auto;
+  min-width: 116px;
+  background: var(--blue-50);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 9px 11px;
+}
+
+.stok-mini-card.low {
+  background: var(--red-100);
+  border-color: #F6C8C8;
+}
+
+.stok-mini-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stok-mini-qty {
+  font-size: 13px;
+  font-weight: 800;
+  margin-top: 3px;
+  color: var(--blue-600);
+}
+
+.stok-mini-card.low .stok-mini-qty {
+  color: var(--red-600);
+}
+
+.stok-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border-soft);
+  font-size: 11.5px;
+  color: var(--slate-500);
+}
+
+/* Dompet Strip & Banner Perlu Ditinjau */
+.wallet-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.wallet-pill {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 10px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wallet-pill span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--slate-500);
+}
+
+.wallet-pill strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+
+.review-banner {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  background: #FFF9E6;
+  border: 1px solid #F6DC8C;
+  border-radius: 16px;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.review-banner strong {
+  font-size: 12.5px;
+  color: var(--amber-700);
+  display: block;
+}
+
+.review-banner span {
+  font-size: 11px;
+  color: var(--navy-700);
+}
+
+/* Grafik Laba Perusahaan (Untung vs Rugi dengan garis nol) */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.section-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue-600);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--slate-500);
+  margin-bottom: 8px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+
+.profit-chart {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.pbar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pbar-val {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--navy-700);
+  white-space: nowrap;
+}
+
+.pbar-val.loss {
+  color: var(--red-600);
+}
+
+.pbar-pos-zone {
+  width: 100%;
+  height: 82px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1.5px solid #C8DDF6;
+  padding-bottom: 2px;
+}
+
+.pbar-neg-zone {
+  width: 100%;
+  height: 30px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.bar-fill {
+  width: 26px;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, #3BB2FF 0%, #0074E8 100%);
+  transition: height 0.35s ease;
+}
+
+.bar-fill.highlight {
+  background: linear-gradient(180deg, #FFE066 0%, #F5B800 100%);
+}
+
+.bar-fill.loss {
+  border-radius: 3px 3px 8px 8px;
+  background: linear-gradient(180deg, #FF6B78 0%, #DC3545 100%);
+}
+
+.bar-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--slate-500);
+}
+
+/* Edukasi Keuangan (Service & Educate) */
+.edu-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.edu-item {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  background: var(--blue-50);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.edu-item:active {
+  transform: scale(0.98);
+}
+
+.edu-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(11, 40, 99, 0.06);
+}
+
+.edu-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--navy-900);
+  line-height: 1.3;
+}
+
+.edu-meta {
+  font-size: 11px;
+  color: var(--slate-500);
+  margin-top: 2px;
+}
+
+.partner-slot {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FFF8DC 0%, #FFEFA8 100%);
+  border: 1px dashed #DFB22B;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--navy-900);
+}
+
+/* --- 3. LIST TRANSAKSI & KASBON --- */
+.list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tx-item {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 3px 0 #DEECFF;
+}
+
+.tx-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.tx-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.tx-icon.masuk { background: var(--green-100); color: var(--green-600); }
+.tx-icon.keluar { background: var(--red-100); color: var(--red-600); }
+.tx-icon.pribadi { background: var(--amber-100); color: var(--amber-700); }
+
+.tx-info {
+  min-width: 0;
+}
+
+.tx-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-sub {
+  font-size: 11px;
+  color: var(--slate-500);
+  margin-top: 2px;
+}
+
+.tx-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.tx-amount {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tx-amount.masuk { color: var(--green-600); }
+.tx-amount.keluar { color: var(--navy-900); }
+
+.tx-del {
+  background: none;
+  border: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--slate-400);
+  cursor: pointer;
+  margin-top: 3px;
+}
+
+.tx-del:hover {
+  color: var(--red-600);
+}
+
+.kasbon-card {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.kasbon-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.avatar-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--blue-100);
+  color: var(--blue-600);
+  font-weight: 800;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kasbon-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+/* --- 4. LAPORAN & SKOR KUR --- */
+.report-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 13px;
+  border-bottom: 1px solid #EEF5FF;
+}
+
+.report-row:last-child {
+  border-bottom: none;
+}
+
+.report-row.total {
+  font-weight: 800;
+  font-size: 14.5px;
+  background: var(--yellow-100);
+  padding: 11px 13px;
+  border-radius: 14px;
+  margin-top: 10px;
+  border-bottom: none;
+}
+
+.report-row.total.loss {
+  background: var(--red-100);
+  color: var(--red-600);
+}
+
+.kur-meter {
+  height: 12px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 12px 0 8px;
+}
+
+.kur-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FFE066 0%, #6EF0A8 100%);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+/* --- 5. FORM CATAT CEPAT, TEMAN AI & PENGATURAN --- */
+.type-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #DCEBFF;
+  padding: 5px;
+  border-radius: 16px;
+  margin-bottom: 14px;
+}
+
+.type-btn {
+  border: none;
+  background: transparent;
+  padding: 10px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--navy-700);
+  cursor: pointer;
+}
+
+.type-btn.active-masuk {
+  background: var(--green-600);
+  color: #FFFFFF;
+}
+
+.type-btn.active-keluar {
+  background: var(--red-600);
+  color: #FFFFFF;
+}
+
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chip {
+  border: 1.5px solid var(--border-soft);
+  background: var(--surface);
+  color: var(--navy-700);
+  padding: 7px 11px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip.selected {
+  background: var(--blue-100);
+  border-color: var(--blue-500);
+  color: var(--blue-600);
+}
+
+.info-banner {
+  background: var(--yellow-100);
+  border: 1px solid #F7DF8D;
+  color: var(--amber-700);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #EEF5FF;
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+}
+
+.setting-title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.setting-desc {
+  font-size: 11.5px;
+  color: var(--slate-500);
+  margin-top: 2px;
+}
+
+.menu-btn-row {
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #EEF5FF;
+  padding: 12px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--navy-900);
+}
+
+.menu-btn-row:last-child {
+  border-bottom: none;
+}
+
+/* Chat Teman AI */
+.ai-chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 250px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  padding-right: 2px;
+}
+
+.ai-bubble {
+  padding: 10px 13px;
+  border-radius: 16px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  max-width: 92%;
+}
+
+.ai-bubble.bot {
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  color: var(--navy-900);
+  border-bottom-left-radius: 4px;
+}
+
+.ai-bubble.user {
+  align-self: flex-end;
+  background: var(--blue-600);
+  color: #FFFFFF;
+  border-bottom-right-radius: 4px;
+}
+
+/* Mode Cetak PDF */
+@media print {
+  body { background: #FFFFFF; padding: 0; overflow: visible; height: auto; }
+  .app-shell, #mainApp, .app-content {
+    max-width: 100%; width: 100%; height: auto; max-height: none;
+    overflow: visible; border: none; box-shadow: none; background: #FFFFFF;
+  }
+  .app-header, .bottom-nav, .ai-fab, .pill-row, .no-print { display: none !important; }
+  .app-content { padding: 0; }
+  .card { box-shadow: none; border: 1px solid #CCCCCC; }
+}
