@@ -124,16 +124,29 @@
           </button>
 
           <button class="fab-ai-bubble" title="Tanya Sera AI" onclick="Kasera.openAiModal()">
-            <svg class="sera-mascot-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <rect width="64" height="64" rx="18" fill="#169BF3"></rect>
+            <svg class="sera-mascot-svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="seraGradFab" x1="15%" y1="10%" x2="88%" y2="88%">
+                  <stop offset="0%" stop-color="#76D5FF"></stop>
+                  <stop offset="55%" stop-color="#2D96F7"></stop>
+                  <stop offset="100%" stop-color="#1E60E6"></stop>
+                </linearGradient>
+              </defs>
+              <!-- Badan Gelembung Chat -->
+              <path d="M34 12H66C82 12 91 21 91 37V52C91 68 82 77 66 77H42C35 84 25 90 13 91C11.4 91 10.7 89.7 11.7 88.6C16.8 83.4 19.6 77.8 19.8 72.3C12.8 67.6 9 59.8 9 49.5V37C9 21 18 12 34 12Z" fill="url(#seraGradFab)"></path>
+              <!-- 3 Bintang Kuning Berkilau -->
+              <path class="sera-sparkle sera-sparkle-1" d="M21 24Q21 27 24 27Q21 27 21 30Q21 27 18 27Q21 27 21 24Z" fill="#FFCA28"></path>
+              <path class="sera-sparkle sera-sparkle-2" d="M77 16Q77 25 85.5 25Q77 25 77 34Q77 25 68.5 25Q77 25 77 16Z" fill="#FFCA28"></path>
+              <path class="sera-sparkle sera-sparkle-3" d="M84 34.5Q84 38 87.5 38Q84 38 84 41.5Q84 38 80.5 38Q84 38 84 34.5Z" fill="#FFCA28"></path>
+              <!-- Mata Berkedip & Pupil Melirik -->
               <g class="sera-eyes-blink">
-                <circle cx="21.5" cy="33" r="10.2" fill="#FFFFFF"></circle>
-                <circle cx="42.5" cy="33" r="10.2" fill="#FFFFFF"></circle>
+                <circle cx="35.5" cy="46.5" r="11.8" fill="#FFFFFF"></circle>
+                <circle cx="64.5" cy="46.5" r="11.8" fill="#FFFFFF"></circle>
                 <g class="sera-pupils">
-                  <circle cx="23.8" cy="31.5" r="4.8" fill="#0A2468"></circle>
-                  <circle cx="25.6" cy="29.7" r="1.45" fill="#FFFFFF"></circle>
-                  <circle cx="44.8" cy="31.5" r="4.8" fill="#0A2468"></circle>
-                  <circle cx="46.6" cy="29.7" r="1.45" fill="#FFFFFF"></circle>
+                  <circle cx="34" cy="44" r="5.6" fill="#132E96"></circle>
+                  <circle cx="32" cy="42" r="2.1" fill="#FFFFFF"></circle>
+                  <circle cx="63" cy="44" r="5.6" fill="#132E96"></circle>
+                  <circle cx="61" cy="42" r="2.1" fill="#FFFFFF"></circle>
                 </g>
               </g>
             </svg>
@@ -359,17 +372,27 @@
       <div class="modal-sheet">
         <div class="sheet-handle"></div>
         <div class="sheet-header">
-          <span class="sheet-title" style="display:inline-flex; align-items:center; gap:9px;">
-            <svg width="26" height="26" viewBox="0 0 64 64" fill="none" style="border-radius:8px; flex-shrink:0;">
-              <rect width="64" height="64" rx="18" fill="#169BF3"></rect>
+          <span class="sheet-title" style="display:inline-flex; align-items:center; gap:8px;">
+            <svg width="28" height="28" viewBox="0 0 100 100" fill="none" style="flex-shrink:0;">
+              <defs>
+                <linearGradient id="seraGradModal" x1="15%" y1="10%" x2="88%" y2="88%">
+                  <stop offset="0%" stop-color="#76D5FF"></stop>
+                  <stop offset="55%" stop-color="#2D96F7"></stop>
+                  <stop offset="100%" stop-color="#1E60E6"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M34 12H66C82 12 91 21 91 37V52C91 68 82 77 66 77H42C35 84 25 90 13 91C11.4 91 10.7 89.7 11.7 88.6C16.8 83.4 19.6 77.8 19.8 72.3C12.8 67.6 9 59.8 9 49.5V37C9 21 18 12 34 12Z" fill="url(#seraGradModal)"></path>
+              <path class="sera-sparkle sera-sparkle-1" d="M21 24Q21 27 24 27Q21 27 21 30Q21 27 18 27Q21 27 21 24Z" fill="#FFCA28"></path>
+              <path class="sera-sparkle sera-sparkle-2" d="M77 16Q77 25 85.5 25Q77 25 77 34Q77 25 68.5 25Q77 25 77 16Z" fill="#FFCA28"></path>
+              <path class="sera-sparkle sera-sparkle-3" d="M84 34.5Q84 38 87.5 38Q84 38 84 41.5Q84 38 80.5 38Q84 38 84 34.5Z" fill="#FFCA28"></path>
               <g class="sera-eyes-blink">
-                <circle cx="21.5" cy="33" r="10.2" fill="#FFFFFF"></circle>
-                <circle cx="42.5" cy="33" r="10.2" fill="#FFFFFF"></circle>
+                <circle cx="35.5" cy="46.5" r="11.8" fill="#FFFFFF"></circle>
+                <circle cx="64.5" cy="46.5" r="11.8" fill="#FFFFFF"></circle>
                 <g class="sera-pupils">
-                  <circle cx="23.8" cy="31.5" r="4.8" fill="#0A2468"></circle>
-                  <circle cx="25.6" cy="29.7" r="1.45" fill="#FFFFFF"></circle>
-                  <circle cx="44.8" cy="31.5" r="4.8" fill="#0A2468"></circle>
-                  <circle cx="46.6" cy="29.7" r="1.45" fill="#FFFFFF"></circle>
+                  <circle cx="34" cy="44" r="5.6" fill="#132E96"></circle>
+                  <circle cx="32" cy="42" r="2.1" fill="#FFFFFF"></circle>
+                  <circle cx="63" cy="44" r="5.6" fill="#132E96"></circle>
+                  <circle cx="61" cy="42" r="2.1" fill="#FFFFFF"></circle>
                 </g>
               </g>
             </svg>
