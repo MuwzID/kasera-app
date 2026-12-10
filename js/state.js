@@ -1,166 +1,181 @@
 /* =========================================================
-   KASERA - STATE MANAGEMENT & PERHITUNGAN AKUNTANSI OTOMATIS
+   KASERA v4 — STATE MANAGEMENT & MESIN PERHITUNGAN
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
 
 Kasera.state = {
   isLoggedIn: false,
+  authMode: 'masuk',
   currentTab: 'beranda',
   txFilter: 'semua',
   txSearch: '',
-  kasbonTab: 'piutang',
+  salesFilter: 'Semua',
+  salesSearch: '',
+  purchaseFilter: 'Semua',
+  purchaseSearch: '',
   reportTab: 'laba',
   stokTab: 'dagang',
-  data: null,
+  selectedTxType: 'masuk',
+  selectedTxCategory: '',
+  selectedTxWallet: 'Tunai',
   aiMessages: [
     {
       sender: 'bot',
-      text: 'Halo! Aku Teman AI Kasera. Tanya soal laba bersih, penyusutan alat, stok menipis, atau tips biar cepat tembus KUR ya.'
+      text: 'Halo! Aku Teman AI Kasera. Tanya apa saja soal laba bersih, penyusutan alat, stok menipis, atau kesiapan KUR usahamu.'
     }
-  ]
+  ],
+  data: null
 };
 
 Kasera.loadState = function () {
   try {
-    const saved = localStorage.getItem(Kasera.STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      Kasera.state.data = Object.assign(
-        JSON.parse(JSON.stringify(Kasera.DEFAULT_DATA)),
-        parsed
-      );
-      return;
-    }
-  } catch (e) {
-    console.warn('Gagal membaca localStorage, memakai data demo.', e);
+    const raw = localStorage.getItem(Kasera.STORAGE_KEY);
+    Kasera.state.data = raw ? JSON.parse(raw) : Kasera.getInitialData();
+  } catch (err) {
+    Kasera.state.data = Kasera.getInitialData();
   }
-  Kasera.state.data = JSON.parse(JSON.stringify(Kasera.DEFAULT_DATA));
 };
 
 Kasera.saveState = function () {
   try {
     localStorage.setItem(Kasera.STORAGE_KEY, JSON.stringify(Kasera.state.data));
-  } catch (e) {
-    console.warn('Gagal menyimpan state.', e);
+  } catch (err) {
+    // Abaikan jika mode private browser membatasi localStorage
   }
 };
 
-Kasera.resetDemoData = function () {
-  Kasera.state.data = JSON.parse(JSON.stringify(Kasera.DEFAULT_DATA));
+Kasera.resetState = function () {
+  Kasera.state.data = Kasera.getInitialData();
   Kasera.saveState();
 };
 
 Kasera.addAuditLog = function (action) {
+  const actor = Kasera.state.data.isKasirMode ? 'Kasir Rina' : 'Pemilik';
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
-  const actor = Kasera.state.data.isKasirMode ? 'Kasir (Rina)' : 'Pemilik';
+
   Kasera.state.data.auditLogs.unshift({
-    time: `Hari ini, ${hh}:${mm}`,
+    id: 'log-' + Date.now(),
     actor,
-    action
+    action,
+    time: `Hari ini, ${hh}:${mm}`
   });
-  Kasera.state.data.auditLogs = Kasera.state.data.auditLogs.slice(0, 15);
+
+  if (Kasera.state.data.auditLogs.length > 25) {
+    Kasera.state.data.auditLogs.length = 25;
+  }
 };
 
-/* Hitung seluruh ringkasan keuangan, penyusutan aset & notifikasi otomatis */
 Kasera.getSummary = function () {
-  const txs = Kasera.state.data.transactions || [];
-  const kasbonList = Kasera.state.data.kasbon || [];
-  const inventory = Kasera.state.data.inventory || [];
-  const equipment = Kasera.state.data.equipment || [];
-  const pendingBank = Kasera.state.data.pendingBankItems || [];
+  const {
+    openingBalance,
+    transactions,
+    invoices,
+    inventory,
+    equipment,
+    pendingBank
+  } = Kasera.state.data;
 
   let totalMasuk = 0;
-  let totalKeluarUsaha = 0;
+  let totalKeluarAll = 0;
   let totalAmbilPribadi = 0;
-  let saldoTunai = 0;
-  let saldoQRIS = 0;
-
   let kulakan = 0;
   let operasional = 0;
   let gaji = 0;
+  let saldoTunai = openingBalance.Tunai;
+  let saldoQRIS = openingBalance.QRIS;
 
-  txs.forEach(t => {
-    if (t.type === 'masuk') {
-      totalMasuk += t.amount;
-      if (t.wallet === 'Tunai') saldoTunai += t.amount;
-      else saldoQRIS += t.amount;
+  transactions.forEach((tx) => {
+    if (tx.type === 'masuk') {
+      totalMasuk += tx.amount;
+      if (tx.wallet === 'Tunai') saldoTunai += tx.amount;
+      else saldoQRIS += tx.amount;
     } else {
-      if (t.wallet === 'Tunai') saldoTunai -= t.amount;
-      else saldoQRIS -= t.amount;
+      totalKeluarAll += tx.amount;
+      if (tx.wallet === 'Tunai') saldoTunai -= tx.amount;
+      else saldoQRIS -= tx.amount;
 
-      if (t.category === 'Ambil Uang Pribadi') {
-        totalAmbilPribadi += t.amount;
+      if (tx.category === 'Ambil Uang Pribadi') {
+        totalAmbilPribadi += tx.amount;
+      } else if (tx.category === 'Belanja Stok' || tx.category === 'Bayar Tagihan') {
+        kulakan += tx.amount;
+      } else if (tx.category === 'Gaji Karyawan') {
+        gaji += tx.amount;
       } else {
-        totalKeluarUsaha += t.amount;
-        if (t.category === 'Belanja Barang Dagang' || t.category === 'Kulakan / Bahan') {
-          kulakan += t.amount;
-        } else if (t.category === 'Gaji Karyawan') {
-          gaji += t.amount;
-        } else {
-          operasional += t.amount;
-        }
+        operasional += tx.amount;
       }
     }
   });
 
-  // Penyusutan Peralatan Usaha Bulanan
-  const totalAsetPeralatan = equipment.reduce((s, eq) => s + (eq.price || 0), 0);
-  const totalPenyusutan = equipment.reduce((s, eq) => {
-    return s + Math.round(((eq.price || 0) * (eq.ratePct || 0)) / 100);
-  }, 0);
+  const totalPenyusutan = equipment.reduce(
+    (sum, item) => sum + Math.round((item.value * item.depreciationPct) / 100),
+    0
+  );
 
-  const totalKeluarAll = totalKeluarUsaha + totalAmbilPribadi;
-  const labaSebelumPenyusutan = totalMasuk - totalKeluarUsaha;
-  const untungBersih = labaSebelumPenyusutan - totalPenyusutan;
+  const biayaUsaha = kulakan + operasional + gaji + totalPenyusutan;
+  const untungBersih = totalMasuk - biayaUsaha;
   const marginPct = totalMasuk > 0 ? Math.round((untungBersih / totalMasuk) * 100) : 0;
 
-  const activePiutang = kasbonList.filter(k => k.kind === 'piutang' && !k.paid);
-  const activeUtang = kasbonList.filter(k => k.kind === 'utang' && !k.paid);
-  const totalPiutang = activePiutang.reduce((s, k) => s + k.amount, 0);
-  const totalUtang = activeUtang.reduce((s, k) => s + k.amount, 0);
+  // Hitung Penjualan (Piutang) & Pembelian (Utang)
+  const salesList = invoices.filter((i) => i.kind === 'penjualan');
+  const purchaseList = invoices.filter((i) => i.kind === 'pembelian');
 
-  const lowStockItems = inventory.filter(item => item.qty <= item.minQty);
-  const totalStokNilai = inventory.reduce((s, item) => s + (item.qty * item.cost), 0);
+  const unpaidSales = salesList.filter((i) => i.status !== 'Lunas');
+  const overdueSales = salesList.filter((i) => i.status === 'Jatuh Tempo');
+  const totalPiutang = unpaidSales.reduce((s, i) => s + i.amount, 0);
+  const totalOverdueSales = overdueSales.reduce((s, i) => s + i.amount, 0);
 
-  const urgentKasbon = kasbonList.filter(k => !k.paid);
-  const notifCount = urgentKasbon.length + pendingBank.length + lowStockItems.length;
+  const unpaidPurchases = purchaseList.filter((i) => i.status !== 'Lunas');
+  const overduePurchases = purchaseList.filter((i) => i.status === 'Jatuh Tempo');
+  const totalUtang = unpaidPurchases.reduce((s, i) => s + i.amount, 0);
+  const totalOverduePurchases = overduePurchases.reduce((s, i) => s + i.amount, 0);
 
-  let kurScore = 40;
-  if (txs.length >= 6) kurScore += 15;
-  if (untungBersih > 0) kurScore += 20;
-  if (totalPenyusutan > 0) kurScore += 5;
-  if (totalAmbilPribadi <= Math.max(untungBersih, 0) * 0.4) kurScore += 10;
-  if (totalPiutang < totalMasuk * 0.25) kurScore += 10;
-  kurScore = Math.min(98, Math.max(20, kurScore));
+  // Stok & Notifikasi
+  const lowStockItems = inventory.filter((item) => item.qty <= item.minQty);
+  const totalStokNilai = inventory.reduce((s, item) => s + item.qty * item.buyPrice, 0);
+  const totalDueCount = overdueSales.length + overduePurchases.length;
+  const totalDueAmount = totalOverdueSales + totalOverduePurchases;
+  const notifCount = totalDueCount + lowStockItems.length + pendingBank.length;
 
-  const plafonAman = Math.max(5000000, Math.round((Math.max(untungBersih, 0) * 6) / 1000000) * 1000000);
+  // Indikator Skor KUR (0–100)
+  let kurScore = 52;
+  if (transactions.length >= 5) kurScore += 12;
+  if (untungBersih > 0) kurScore += 14;
+  if (totalAmbilPribadi > 0) kurScore += 8;
+  if (totalPenyusutan > 0) kurScore += 6;
+  if (overdueSales.length <= 1) kurScore += 6;
+  kurScore = Math.min(96, Math.max(35, kurScore));
+
+  const plafonAman = Math.max(5000000, Math.round((Math.max(untungBersih, 1500000) * 0.3 * 24) / 500000) * 500000);
 
   return {
     totalMasuk,
-    totalKeluarUsaha,
-    totalAmbilPribadi,
     totalKeluarAll,
-    totalAsetPeralatan,
+    totalAmbilPribadi,
+    kulakan,
+    operasional,
+    gaji,
     totalPenyusutan,
-    labaSebelumPenyusutan,
     untungBersih,
     marginPct,
     saldoTunai,
     saldoQRIS,
-    kulakan,
-    operasional,
-    gaji,
-    activePiutang,
-    activeUtang,
+    totalKasBank: saldoTunai + saldoQRIS,
+    unpaidSales,
+    overdueSales,
     totalPiutang,
+    totalOverdueSales,
+    unpaidPurchases,
+    overduePurchases,
     totalUtang,
+    totalOverduePurchases,
+    totalDueCount,
+    totalDueAmount,
     lowStockItems,
     totalStokNilai,
     pendingBank,
-    urgentKasbon,
     notifCount,
     kurScore,
     plafonAman
