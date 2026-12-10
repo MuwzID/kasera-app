@@ -1,5 +1,5 @@
 /* =========================================================
-   KASERA v4 — CONTROLLER UTAMA & EVENT HANDLERS
+   KASERA v4.1 — CONTROLLER UTAMA & SERA AI HANDLERS
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
@@ -37,7 +37,7 @@ Kasera.login = function (event) {
     if (biz) Kasera.state.data.profile.businessName = biz;
     if (email) Kasera.state.data.profile.email = email;
     Kasera.saveState();
-    Kasera.showToast('Akun usaha berhasil dibuat! Selamat datang di Kasera.');
+    Kasera.showToast('Akun usaha berhasil dibuat. Selamat datang di Kasera!');
   } else {
     Kasera.showToast(`Selamat datang kembali, ${Kasera.state.data.profile.ownerName}!`);
   }
@@ -68,13 +68,11 @@ Kasera.logout = function () {
 Kasera.switchTab = function (tab) {
   Kasera.state.currentTab = tab;
 
-  // Tandai tab aktif di bottom bar (untuk 'laporan', sorot tab 'lainnya')
   const navTab = tab === 'laporan' ? 'lainnya' : tab;
   document.querySelectorAll('.bottom-nav .nav-item').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === navTab);
   });
 
-  // Tampilkan tombol kuning (+) di atas AI Bubble pada tab Penjualan, Pembelian, & Kas Bank
   const fabPlus = document.getElementById('fabPlusBtn');
   if (fabPlus) {
     const showPlus = tab === 'penjualan' || tab === 'pembelian' || tab === 'kasbank';
@@ -84,7 +82,12 @@ Kasera.switchTab = function (tab) {
   Kasera.renderCurrentPage();
 
   const container = document.getElementById('pageContainer');
-  if (container) container.scrollTop = 0;
+  if (container) {
+    container.scrollTop = 0;
+    container.classList.remove('animate-page');
+    void container.offsetWidth;
+    container.classList.add('animate-page');
+  }
 };
 
 Kasera.renderCurrentPage = function () {
@@ -291,7 +294,7 @@ Kasera.markInvoicePaid = function (id) {
   Kasera.addAuditLog(`Melunasi ${inv.code} (${inv.partner}) sebesar ${Kasera.formatRp(inv.amount)}`);
   Kasera.saveState();
   Kasera.renderCurrentPage();
-  Kasera.showToast(`${inv.code} ditandai Lunas & otomatis masuk Kas.`);
+  Kasera.showToast(`${inv.code} ditandai Lunas dan otomatis masuk Kas.`);
 };
 
 Kasera.remindInvoiceWa = function (id) {
@@ -383,7 +386,7 @@ Kasera.recordPendingBank = function (id) {
   Kasera.showToast('Mutasi rekening berhasil dicatat ke Kas & Bank.');
 };
 
-/* ----- SCAN NOTA AI, EDUKASI & TEMAN AI ----- */
+/* ----- SCAN NOTA AI, EDUKASI & SERA AI ----- */
 Kasera.triggerScanNota = function () {
   if (!Kasera.state.data.isPro) {
     return Kasera.openProModal('Scan Nota AI Otomatis');
@@ -392,13 +395,16 @@ Kasera.triggerScanNota = function () {
   document.getElementById('txAmount').value = 325000;
   document.getElementById('txNote').value = 'Hasil Scan Nota: Belanja grosir sembako';
   Kasera.selectTxCategory('Belanja Stok');
-  Kasera.showToast('📸 Nota berhasil dipindai AI! Silakan cek nominal lalu Simpan.');
+  Kasera.showToast('Nota berhasil dipindai Sera AI. Silakan cek nominal lalu Simpan.');
 };
 
 Kasera.openEduModal = function (id) {
   const art = Kasera.EDU_ARTICLES.find((a) => a.id === id);
   if (!art) return;
-  document.getElementById('eduModalTitle').textContent = `${art.icon} ${art.tag}`;
+  const titleEl = document.getElementById('eduModalTitle');
+  if (titleEl) {
+    titleEl.innerHTML = `<span class="inline-title-ico">${Kasera.icon(art.icon, 20)} ${Kasera.escapeHtml(art.tag)}</span>`;
+  }
   document.getElementById('eduModalBody').innerHTML = `
     <h3 style="font-size:16px; font-weight:800; color:var(--navy-900); margin-bottom:8px;">${art.title}</h3>
     <p style="font-size:13px; color:var(--slate-500); line-height:1.55; margin-bottom:12px;">${art.summary}</p>
@@ -427,23 +433,35 @@ Kasera.submitAiForm = function (event) {
 Kasera.askAi = function (question) {
   const sum = Kasera.getSummary();
   const low = question.toLowerCase();
-  let reply = `Ringkasan saat ini: Total Kas & Bank <strong>${Kasera.formatRp(sum.totalKasBank)}</strong> dengan Laba Bersih <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (margin ${sum.marginPct}%).`;
+  let reply = `Ringkasan dari <strong>Sera AI</strong>: Total Kas &amp; Bank saat ini <strong>${Kasera.formatRp(sum.totalKasBank)}</strong> dengan Laba Bersih <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (margin ${sum.marginPct}%).`;
 
   if (low.includes('laba') || low.includes('untung')) {
-    reply = `Laba bersih bulan ini sebesar <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (margin ${sum.marginPct}%), sudah dipotong biaya usaha & penyusutan alat ${Kasera.formatRp(sum.totalPenyusutan)} dan dipisah dari uang pribadi ${Kasera.formatRp(sum.totalAmbilPribadi)}.`;
+    reply = `Laba bersih bulan ini sebesar <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (margin ${sum.marginPct}%), sudah dipotong biaya usaha &amp; penyusutan alat ${Kasera.formatRp(sum.totalPenyusutan)} dan dipisah dari uang pribadi ${Kasera.formatRp(sum.totalAmbilPribadi)}.`;
   } else if (low.includes('susut') || low.includes('alat')) {
-    reply = `Total penyusutan peralatan usahamu bulan ini adalah <strong>${Kasera.formatRp(sum.totalPenyusutan)}</strong> dari ${Kasera.state.data.equipment.length} aset. Kamu bisa ubah persennya di menu Stok & Peralatan.`;
+    reply = `Total penyusutan peralatan usahamu bulan ini adalah <strong>${Kasera.formatRp(sum.totalPenyusutan)}</strong> dari ${Kasera.state.data.equipment.length} aset. Kamu bisa ubah persennya di menu Stok &amp; Peralatan.`;
   } else if (low.includes('stok')) {
     reply = sum.lowStockItems.length
       ? `Ada ${sum.lowStockItems.length} barang menipis: <strong>${sum.lowStockItems.map((s) => `${s.name} (${s.qty} ${s.unit})`).join(', ')}</strong>. Sebaiknya segera restok.`
-      : 'Semua stok barang dagang dalam kondisi aman hari ini!';
+      : 'Semua stok barang dagang dalam kondisi aman hari ini.';
   } else if (low.includes('kur') || low.includes('pinjam')) {
     reply = `Skor kesiapan KUR usahamu saat ini <strong>${sum.kurScore}/100</strong> dengan simulasi plafon aman sekitar <strong>${Kasera.formatRp(sum.plafonAman)}</strong>. Rutin catat kas dan tagih ${sum.overdueSales.length} faktur jatuh tempo agar skor makin tinggi.`;
   }
 
+  Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
   Kasera.state.aiMessages.push({ sender: 'user', text: Kasera.escapeHtml(question) });
-  Kasera.state.aiMessages.push({ sender: 'bot', text: reply });
+  Kasera.state.aiMessages.push({
+    sender: 'bot',
+    isTyping: true,
+    text: '<span class="ai-typing-dots"><span></span><span></span><span></span></span>'
+  });
   Kasera.renderAiChatBox();
+
+  clearTimeout(Kasera._aiReplyTimer);
+  Kasera._aiReplyTimer = setTimeout(() => {
+    Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
+    Kasera.state.aiMessages.push({ sender: 'bot', text: reply });
+    Kasera.renderAiChatBox();
+  }, 450);
 };
 
 /* ----- LAPORAN, PRO DEMO & PENGATURAN ----- */
@@ -466,7 +484,7 @@ Kasera.activateProDemo = function () {
   Kasera.saveState();
   Kasera.closeModal('proModal');
   Kasera.renderCurrentPage();
-  Kasera.showToast('✨ Kasera Pro Demo aktif! Semua fitur terbuka.');
+  Kasera.showToast('Kasera Pro Demo aktif! Semua fitur terbuka.');
 };
 
 Kasera.toggleProMode = function (checked) {
@@ -551,7 +569,7 @@ Kasera.handleExportCSV = function () {
   a.download = 'Laporan_Kasera_Des2026.csv';
   a.click();
   URL.revokeObjectURL(url);
-  Kasera.showToast('📊 File Excel (CSV) berhasil diunduh.');
+  Kasera.showToast('File Excel (CSV) berhasil diunduh.');
 };
 
 Kasera.handleResetDemo = function () {

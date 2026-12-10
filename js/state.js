@@ -1,5 +1,5 @@
 /* =========================================================
-   KASERA v4 — STATE MANAGEMENT & MESIN PERHITUNGAN
+   KASERA v4.1 — STATE MANAGEMENT & MESIN PERHITUNGAN
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
@@ -22,7 +22,7 @@ Kasera.state = {
   aiMessages: [
     {
       sender: 'bot',
-      text: 'Halo! Aku Teman AI Kasera. Tanya apa saja soal laba bersih, penyusutan alat, stok menipis, atau kesiapan KUR usahamu.'
+      text: 'Halo! Aku <strong>Sera AI</strong>, asisten keuangan Kasera. Tanya apa saja soal laba bersih, penyusutan alat, stok menipis, atau kesiapan KUR usahamu.'
     }
   ],
   data: null
@@ -41,7 +41,7 @@ Kasera.saveState = function () {
   try {
     localStorage.setItem(Kasera.STORAGE_KEY, JSON.stringify(Kasera.state.data));
   } catch (err) {
-    // Abaikan jika mode private browser membatasi localStorage
+    // Abaikan jika browser membatasi localStorage
   }
 };
 
@@ -118,7 +118,6 @@ Kasera.getSummary = function () {
   const untungBersih = totalMasuk - biayaUsaha;
   const marginPct = totalMasuk > 0 ? Math.round((untungBersih / totalMasuk) * 100) : 0;
 
-  // Hitung Penjualan (Piutang) & Pembelian (Utang)
   const salesList = invoices.filter((i) => i.kind === 'penjualan');
   const purchaseList = invoices.filter((i) => i.kind === 'pembelian');
 
@@ -132,14 +131,12 @@ Kasera.getSummary = function () {
   const totalUtang = unpaidPurchases.reduce((s, i) => s + i.amount, 0);
   const totalOverduePurchases = overduePurchases.reduce((s, i) => s + i.amount, 0);
 
-  // Stok & Notifikasi
   const lowStockItems = inventory.filter((item) => item.qty <= item.minQty);
   const totalStokNilai = inventory.reduce((s, item) => s + item.qty * item.buyPrice, 0);
   const totalDueCount = overdueSales.length + overduePurchases.length;
   const totalDueAmount = totalOverdueSales + totalOverduePurchases;
   const notifCount = totalDueCount + lowStockItems.length + pendingBank.length;
 
-  // Indikator Skor KUR (0–100)
   let kurScore = 52;
   if (transactions.length >= 5) kurScore += 12;
   if (untungBersih > 0) kurScore += 14;

@@ -1,5 +1,5 @@
 /* =========================================================
-   HALAMAN: PENJUALAN & PEMBELIAN (FAKTUR & TAGIHAN)
+   HALAMAN: PENJUALAN & PEMBELIAN (FAKTUR & TAGIHAN v4.1)
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
@@ -43,10 +43,7 @@ Kasera.pages._renderInvoicePage = function (kind) {
     <div class="v4-top-bar">
       <h1 class="v4-page-title">${isSales ? 'Penjualan' : 'Pembelian'}</h1>
       <button class="v4-circle-btn" title="Cari ${unitLabel}" onclick="document.getElementById('${searchId}')?.focus()">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="11" cy="11" r="7"></circle>
-          <path d="m20 20-3.5-3.5"></path>
-        </svg>
+        ${Kasera.icon('cari', 19)}
       </button>
     </div>
 
@@ -76,9 +73,9 @@ Kasera.pages._renderInvoicePage = function (kind) {
 
     <!-- Kotak Pencarian -->
     <div class="search-box" style="margin-bottom: 12px;">
-      <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="8"></circle>
-        <path d="m21 21-4.35-4.35"></path>
+      <svg fill="none" stroke="#1261C9" stroke-width="2.1" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.8-3.8"></path>
       </svg>
       <input
         id="${searchId}"
@@ -115,9 +112,9 @@ Kasera.pages._renderInvoicePage = function (kind) {
               <span class="inv-due">Jatuh tempo ${Kasera.formatDateShort(item.dueDate)}</span>
               <div class="inv-actions">
                 ${item.status !== 'Lunas' ? `
-                  ${isSales ? `<button class="mini-act-btn" onclick="Kasera.remindInvoiceWa('${item.id}')">💬 WA</button>` : ''}
-                  <button class="mini-act-btn green" onclick="Kasera.markInvoicePaid('${item.id}')">✓ Lunas</button>
-                ` : '<span style="font-size:11px; color:#138A57; font-weight:700;">Sudah masuk kas</span>'}
+                  ${isSales ? `<button class="mini-act-btn" onclick="Kasera.remindInvoiceWa('${item.id}')">${Kasera.icon('chat', 13)} Ingatkan</button>` : ''}
+                  <button class="mini-act-btn green" onclick="Kasera.markInvoicePaid('${item.id}')">${Kasera.icon('tick', 13)} Lunas</button>
+                ` : `<span class="inline-title-ico" style="font-size:11px; color:#138A57; font-weight:700;">${Kasera.icon('centang', 14)} Masuk kas</span>`}
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 /* =========================================================
-   HALAMAN: KAS & BANK (SALDO DOMPET & RIWAYAT TRANSAKSI)
+   HALAMAN: KAS & BANK (SALDO DOMPET & RIWAYAT v4.1)
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
@@ -32,10 +32,7 @@ Kasera.pages.renderKasBank = function () {
     <div class="v4-top-bar">
       <h1 class="v4-page-title">Kas &amp; Bank</h1>
       <button class="v4-circle-btn" title="Notifikasi" onclick="Kasera.openNotifModal()">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-        </svg>
+        ${Kasera.icon('bel', 20)}
         ${sum.notifCount > 0 ? `<span class="v4-bell-dot">${sum.notifCount}</span>` : ''}
       </button>
     </div>
@@ -43,13 +40,13 @@ Kasera.pages.renderKasBank = function () {
     <!-- Posisi 2 Akun Kas -->
     <div class="grid-2" style="gap: 10px; margin-bottom: 12px;">
       <div class="v4-stat-card">
-        <div class="v4-stat-label">💵 Uang Laci (Tunai)</div>
+        <div class="v4-stat-label">${Kasera.icon('tunai', 16)} Uang Laci (Tunai)</div>
         <div class="v4-stat-val">${Kasera.formatCompactRp(sum.saldoTunai)}</div>
         <div class="v4-stat-sub">Kas fisik harian</div>
       </div>
 
       <div class="v4-stat-card">
-        <div class="v4-stat-label">📱 Rekening &amp; QRIS</div>
+        <div class="v4-stat-label">${Kasera.icon('qris', 16)} Rekening &amp; QRIS</div>
         <div class="v4-stat-val" style="color:var(--blue-600);">${Kasera.formatCompactRp(sum.saldoQRIS)}</div>
         <div class="v4-stat-sub">Saldo non-tunai</div>
       </div>
@@ -58,9 +55,12 @@ Kasera.pages.renderKasBank = function () {
     <!-- Mutasi Rekening Perlu Ditinjau -->
     ${sum.pendingBank.length > 0 ? `
       <button class="review-banner" onclick="Kasera.openReviewBankModal()">
-        <div>
-          <strong>🔎 ${sum.pendingBank.length} Mutasi Rekening Perlu Ditinjau</strong>
-          <span>Klik untuk mencocokkan transfer masuk &amp; biaya bank</span>
+        <div style="display:flex; align-items:center; gap:10px;">
+          ${Kasera.icon('cari', 19, 'sm')}
+          <div>
+            <strong>${sum.pendingBank.length} Mutasi Rekening Perlu Ditinjau</strong>
+            <span>Klik untuk mencocokkan transfer masuk &amp; biaya bank</span>
+          </div>
         </div>
         <span class="badge badge-amber">Tinjau</span>
       </button>
@@ -82,9 +82,9 @@ Kasera.pages.renderKasBank = function () {
 
     <!-- Pencarian -->
     <div class="search-box" style="margin-bottom: 12px;">
-      <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="8"></circle>
-        <path d="m21 21-4.35-4.35"></path>
+      <svg fill="none" stroke="#1261C9" stroke-width="2.1" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.8-3.8"></path>
       </svg>
       <input
         id="txSearchInput"
@@ -103,12 +103,11 @@ Kasera.pages.renderKasBank = function () {
           Belum ada transaksi yang cocok.
         </div>
       ` : filtered.map((t) => {
-        const iconClass = t.category === 'Ambil Uang Pribadi' ? 'pribadi' : t.type;
         const sign = t.type === 'masuk' ? '+' : '-';
         return `
           <div class="tx-item">
             <div class="tx-left">
-              <div class="tx-icon ${iconClass}">${Kasera.getCategoryIcon(t.category)}</div>
+              <div class="tx-icon">${Kasera.getCategoryIcon(t.category, 21)}</div>
               <div class="tx-info">
                 <div class="tx-title">${Kasera.escapeHtml(t.note || t.category)}</div>
                 <div class="tx-sub">${Kasera.escapeHtml(t.category)} • ${t.wallet} • ${Kasera.formatDateShort(t.date)}</div>
@@ -116,8 +115,8 @@ Kasera.pages.renderKasBank = function () {
             </div>
             <div class="tx-right">
               <div class="tx-amount ${t.type}">${sign} ${Kasera.formatRp(t.amount)}</div>
-              <button class="tx-del" onclick="Kasera.deleteTransaction('${t.id}')">
-                ${isKasirMode ? '🔒 Terkunci' : 'Hapus'}
+              <button class="tx-del inline-title-ico" onclick="Kasera.deleteTransaction('${t.id}')">
+                ${isKasirMode ? `${Kasera.icon('gembok', 12)} Terkunci` : 'Hapus'}
               </button>
             </div>
           </div>

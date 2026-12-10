@@ -1,6 +1,68 @@
 /* =========================================================
-   KASERA v4 - LAYOUT SCREEN (TEMA KASERA + STRUKTUR BARU)
+   KASERA v4.1 — FONT INTER, TABULAR NUMBERS & IKON DUOTONE
    ========================================================= */
+
+:root {
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ks-ico-blue: #1261C9;
+  --ks-ico-yellow: #F8BA1A;
+  --ks-ico-bg: #EEF5FF;
+}
+
+body, button, input, select, textarea {
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Angka nominal sejajar rapi seperti aplikasi fintech */
+.hero-kas-amount,
+.v4-stat-val,
+.inv-amount,
+.tx-amount,
+.pbar-val,
+.report-row strong,
+.report-row span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----- KOMPONEN IKON DUOTONE KASERA ----- */
+.ks-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.ks-ico-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--ks-ico-bg);
+  flex-shrink: 0;
+}
+
+.ks-ico-box.sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.ks-ico-box.lg {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+.inline-title-ico {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
 
 /* ----- LAYAR MASUK / DAFTAR ----- */
 .login-screen.v4-login {
@@ -8,32 +70,32 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 42px 0 0;
+  padding: 40px 0 0;
   background: linear-gradient(180deg, #E3F1FF 0%, #EDF6FF 45%, #EAF4FF 100%);
 }
 
 .v4-login-hero {
   text-align: center;
-  padding: 12px 24px 28px;
+  padding: 10px 24px 26px;
 }
 
 .v4-login-hero .login-logo {
-  width: 78px;
-  height: 78px;
+  width: 76px;
+  height: 76px;
   border-radius: 22px;
   box-shadow: 0 12px 24px rgba(0, 116, 232, 0.22);
-  margin-bottom: 14px;
+  margin-bottom: 13px;
 }
 
 .v4-login-hero .login-brand {
-  font-size: 28px;
+  font-size: 27px;
   font-weight: 800;
   color: var(--navy-900, #0B2863);
-  letter-spacing: -0.5px;
+  letter-spacing: -0.6px;
 }
 
 .v4-login-hero .login-tagline {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--slate-500, #5E7394);
   margin-top: 4px;
 }
@@ -60,7 +122,6 @@
   background: transparent;
   padding: 10px 12px;
   border-radius: 11px;
-  font-family: inherit;
   font-size: 13.5px;
   font-weight: 700;
   color: var(--slate-500, #5E7394);
@@ -77,6 +138,7 @@
 .auth-heading {
   font-size: 19px;
   font-weight: 800;
+  letter-spacing: -0.35px;
   color: var(--navy-900, #0B2863);
   margin-bottom: 16px;
 }
@@ -91,12 +153,11 @@
 
 .input-right-ico {
   position: absolute;
-  right: 13px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  width: 17px;
-  height: 17px;
-  color: var(--slate-400, #8CA0BD);
+  width: 19px;
+  height: 19px;
   pointer-events: none;
 }
 
@@ -117,7 +178,6 @@
   background: none;
   border: none;
   color: var(--blue-600, #0074E8);
-  font-family: inherit;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -125,7 +185,7 @@
 
 /* ----- AREA KONTEN UTAMA ----- */
 .app-content.v4-content {
-  padding: 16px 16px 145px;
+  padding: 16px 16px 148px;
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -163,8 +223,9 @@
 }
 
 .v4-greet-title {
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.25px;
   color: var(--navy-900, #0B2863);
   line-height: 1.25;
 }
@@ -180,10 +241,10 @@
 }
 
 .v4-page-title {
-  font-size: 24px;
+  font-size: 23px;
   font-weight: 800;
   color: var(--navy-900, #0B2863);
-  letter-spacing: -0.4px;
+  letter-spacing: -0.5px;
 }
 
 .v4-circle-btn {
@@ -204,8 +265,8 @@
 
 .v4-bell-dot {
   position: absolute;
-  top: 7px;
-  right: 7px;
+  top: 5px;
+  right: 5px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
@@ -213,7 +274,7 @@
   background: #EF4444;
   color: #FFFFFF;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -247,9 +308,9 @@
 }
 
 .hero-kas-amount {
-  font-size: 31px;
+  font-size: 30px;
   font-weight: 800;
-  letter-spacing: -0.6px;
+  letter-spacing: -0.8px;
   margin-bottom: 12px;
 }
 
@@ -260,8 +321,8 @@
   background: #FFFFFF;
   color: var(--navy-900, #0B2863);
   font-size: 11.5px;
-  font-weight: 700;
-  padding: 6px 13px;
+  font-weight: 600;
+  padding: 6px 12px;
   border-radius: 999px;
   box-shadow: 0 4px 10px rgba(11, 40, 99, 0.12);
 }
@@ -286,13 +347,16 @@
   font-weight: 600;
   color: var(--slate-500, #5E7394);
   margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .v4-stat-val {
-  font-size: 19px;
+  font-size: 18.5px;
   font-weight: 800;
   color: var(--navy-900, #0B2863);
-  letter-spacing: -0.3px;
+  letter-spacing: -0.4px;
 }
 
 .v4-stat-val.green { color: #138A57; }
@@ -300,13 +364,13 @@
 
 .v4-stat-sub {
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--slate-500, #5E7394);
   margin-top: 4px;
 }
 
-.v4-stat-sub.green { color: #138A57; }
-.v4-stat-sub.red { color: #DC3545; }
+.v4-stat-sub.green { color: #138A57; font-weight: 600; }
+.v4-stat-sub.red { color: #DC3545; font-weight: 600; }
 
 /* ----- 4 AKSI CEPAT (FAKTUR, TAGIHAN, SCAN, CATAT) ----- */
 .quick-action-grid {
@@ -324,7 +388,6 @@
   align-items: center;
   gap: 7px;
   cursor: pointer;
-  font-family: inherit;
 }
 
 .qa-tile {
@@ -344,14 +407,9 @@
   transform: scale(0.95);
 }
 
-.qa-tile.blue { color: #1877F2; }
-.qa-tile.amber { color: #D99B00; }
-.qa-tile.indigo { color: #5B5CE6; }
-.qa-tile.green { color: #138A57; }
-
 .qa-label {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--navy-900, #0B2863);
 }
 
@@ -421,19 +479,17 @@
   background: #FFF4CC;
   border: 1px solid #F7DF8A;
   border-radius: 18px;
-  padding: 13px 15px;
+  padding: 12px 14px;
   margin-bottom: 14px;
   cursor: pointer;
-  font-family: inherit;
   box-shadow: 0 6px 16px rgba(217, 155, 0, 0.08);
 }
 
 .due-alert-ico {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: rgba(246, 185, 26, 0.22);
-  color: #B47B00;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -442,7 +498,7 @@
 
 .due-alert-title {
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--navy-900, #0B2863);
 }
 
@@ -471,7 +527,7 @@
 
 .inv-code {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--blue-600, #0074E8);
 }
 
@@ -484,14 +540,14 @@
 }
 
 .inv-partner {
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--navy-900, #0B2863);
 }
 
 .inv-amount {
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--navy-900, #0B2863);
   white-space: nowrap;
 }
@@ -501,7 +557,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .inv-due {
@@ -515,10 +571,12 @@
 }
 
 .mini-act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   border: 1px solid #D5E5FA;
   background: #F4F9FF;
   color: var(--blue-600, #0074E8);
-  font-family: inherit;
   font-size: 11px;
   font-weight: 700;
   padding: 4px 9px;
@@ -558,7 +616,7 @@
 }
 
 .stok-mini-card {
-  min-width: 122px;
+  min-width: 124px;
   background: #F4F9FF;
   border: 1px solid #DCEBFF;
   border-radius: 13px;
@@ -573,7 +631,7 @@
 
 .stok-mini-name {
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--navy-900, #0B2863);
   white-space: nowrap;
   overflow: hidden;
@@ -582,9 +640,12 @@
 
 .stok-mini-qty {
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--blue-600, #0074E8);
-  margin-top: 2px;
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .stok-mini-card.low .stok-mini-qty {
@@ -614,32 +675,19 @@
   text-align: left;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   padding: 10px 11px;
   background: #F5F9FF;
   border: 1px solid #E2EEFC;
   border-radius: 14px;
   cursor: pointer;
-  font-family: inherit;
-}
-
-.edu-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 17px;
-  flex-shrink: 0;
 }
 
 .edu-title {
   font-size: 12.5px;
   font-weight: 700;
   color: var(--navy-900, #0B2863);
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .edu-meta {
@@ -661,7 +709,6 @@
   padding: 12px 14px;
   margin-bottom: 14px;
   cursor: pointer;
-  font-family: inherit;
 }
 
 .review-banner strong {
@@ -690,26 +737,14 @@
   padding: 14px;
   text-align: left;
   cursor: pointer;
-  font-family: inherit;
   box-shadow: 0 5px 14px rgba(11, 40, 99, 0.04);
-}
-
-.lainnya-tile-ico {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: #EAF4FF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  margin-bottom: 8px;
 }
 
 .lainnya-tile-title {
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--navy-900, #0B2863);
+  margin-top: 9px;
 }
 
 .lainnya-tile-sub {
@@ -718,7 +753,7 @@
   margin-top: 2px;
 }
 
-/* ----- FLOATING CLUSTER (SCAN + AI BUBBLE + FAB KUNING) ----- */
+/* ----- FLOATING CLUSTER (SCAN + SERA AI + FAB KUNING) ----- */
 .float-cluster {
   position: fixed;
   bottom: 84px;
@@ -768,7 +803,6 @@
   border-radius: 50%;
   border: 2px solid #CFE3FA;
   background: #FFFFFF;
-  color: #257AF0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -790,7 +824,7 @@
   box-shadow: 0 10px 24px rgba(91, 108, 249, 0.42);
 }
 
-/* ----- BOTTOM TAB BAR BARU (5 MENU DENGAN PILL AKTIF) ----- */
+/* ----- BOTTOM TAB BAR BARU (IKON DUOTONE AKTIF) ----- */
 .bottom-nav.v4-bottom-nav {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -812,7 +846,6 @@
   background: none;
   border: none;
   color: #6B7E9B;
-  font-family: inherit;
   font-size: 10.5px;
   font-weight: 600;
   cursor: pointer;
@@ -830,21 +863,41 @@
 }
 
 .v4-bottom-nav .nav-pill svg {
-  width: 20px;
-  height: 20px;
+  width: 21px;
+  height: 21px;
+}
+
+.v4-bottom-nav .nav-pill .ico-accent {
+  fill: #94A3B8;
+  transition: fill 0.2s ease;
+}
+
+.v4-bottom-nav .nav-pill .ico-accent-box {
+  fill: transparent;
+  stroke: currentColor;
+  transition: all 0.2s ease;
 }
 
 .v4-bottom-nav .nav-item.active {
-  color: var(--blue-600, #0074E8);
-  font-weight: 800;
+  color: #1261C9;
+  font-weight: 700;
 }
 
 .v4-bottom-nav .nav-item.active .nav-pill {
   background: #E8F2FF;
-  color: var(--blue-600, #0074E8);
+  color: #1261C9;
 }
 
-/* ----- AI CHAT BUBBLES & LAINNYA ----- */
+.v4-bottom-nav .nav-item.active .nav-pill .ico-accent {
+  fill: #F8BA1A;
+}
+
+.v4-bottom-nav .nav-item.active .nav-pill .ico-accent-box {
+  fill: #F8BA1A;
+  stroke: #1261C9;
+}
+
+/* ----- SERA AI CHAT & KOMPONEN PENDUKUNG ----- */
 .ai-chat-box {
   max-height: 240px;
   overflow-y: auto;
@@ -883,13 +936,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   text-align: left;
   background: none;
   border: none;
   border-top: 1px solid #EEF5FF;
   padding: 11px 0;
   cursor: pointer;
-  font-family: inherit;
 }
 
 .kur-meter {
@@ -928,4 +981,255 @@
 
 .report-row.total.loss {
   color: #DC3545;
+}
+
+.tx-icon {
+  background: #EEF5FF !important;
+}
+
+/* =========================================================
+   KASERA v4.2 — ANIMASI SERA AI & MIKRO-INTERAKSI UI
+   ========================================================= */
+
+/* --- 1. Maskot Sera AI (Squircle Biru + Berkedip + Melirik) --- */
+.fab-ai-bubble {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 17px;
+  background: #169BF3;
+  box-shadow: 0 10px 24px rgba(22, 155, 243, 0.38);
+  animation: seraFloat 3.4s ease-in-out infinite;
+  position: relative;
+}
+
+.fab-ai-bubble::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 21px;
+  border: 2px solid rgba(22, 155, 243, 0.35);
+  animation: seraHalo 3.4s ease-out infinite;
+  pointer-events: none;
+}
+
+.sera-mascot-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 17px;
+}
+
+.sera-eyes-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seraBlink 4.6s ease-in-out infinite;
+}
+
+.sera-pupils {
+  animation: seraLook 6.5s ease-in-out infinite;
+}
+
+@keyframes seraFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes seraHalo {
+  0% { transform: scale(0.96); opacity: 0.7; }
+  70% { transform: scale(1.14); opacity: 0; }
+  100% { transform: scale(1.14); opacity: 0; }
+}
+
+@keyframes seraBlink {
+  0%, 44%, 49%, 92%, 97%, 100% { transform: scaleY(1); }
+  46.5%, 94.5% { transform: scaleY(0.08); }
+}
+
+@keyframes seraLook {
+  0%, 24%, 100% { transform: translate(0, 0); }
+  30%, 48% { transform: translate(-4px, 0.8px); }
+  56%, 72% { transform: translate(-1.8px, -1.5px); }
+  80%, 92% { transform: translate(0.6px, 1.2px); }
+}
+
+/* --- 2. Scan Laser & FAB Kuning Pop-In --- */
+.fab-scan .scan-laser-line {
+  animation: scanLaser 2.2s ease-in-out infinite;
+}
+
+@keyframes scanLaser {
+  0%, 100% { transform: translateY(-3px); opacity: 0.85; }
+  50% { transform: translateY(3px); opacity: 1; }
+}
+
+.fab-yellow:not(.hidden) {
+  animation: fabPopIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes fabPopIn {
+  from { opacity: 0; transform: scale(0.5) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* --- 3. Lonceng Notifikasi Bergoyang & Badge Pulse --- */
+.v4-circle-btn:has(.v4-bell-dot) .ks-ico {
+  transform-origin: top center;
+  animation: bellRing 4.5s ease-in-out infinite;
+}
+
+.v4-bell-dot {
+  animation: dotPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes bellRing {
+  0%, 78%, 100% { transform: rotate(0deg); }
+  82% { transform: rotate(13deg); }
+  86% { transform: rotate(-11deg); }
+  90% { transform: rotate(7deg); }
+  94% { transform: rotate(-4deg); }
+}
+
+@keyframes dotPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+  50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+}
+
+/* --- 4. Efek Masuk Halaman & Stagger Kartu (Hanya saat pindah tab) --- */
+.animate-page > * {
+  animation: pageFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page > *:nth-child(2) { animation-delay: 0.04s; }
+.animate-page > *:nth-child(3) { animation-delay: 0.08s; }
+.animate-page > *:nth-child(4) { animation-delay: 0.12s; }
+.animate-page > *:nth-child(5) { animation-delay: 0.16s; }
+.animate-page > *:nth-child(6) { animation-delay: 0.20s; }
+.animate-page > *:nth-child(7) { animation-delay: 0.24s; }
+
+@keyframes pageFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- 5. Kilau Halus pada Kartu Total Kas & Bank --- */
+.hero-kas-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.16) 50%, transparent 80%);
+  animation: heroSheen 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes heroSheen {
+  0%, 62% { left: -120%; }
+  100% { left: 160%; }
+}
+
+/* --- 6. Grafik Batang Laba Usaha Tumbuh Berurutan --- */
+.animate-page .bar-fill {
+  transform-origin: bottom center;
+  animation: barGrow 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page .pbar-col:nth-child(1) .bar-fill { animation-delay: 0.10s; }
+.animate-page .pbar-col:nth-child(2) .bar-fill { animation-delay: 0.16s; }
+.animate-page .pbar-col:nth-child(3) .bar-fill { animation-delay: 0.22s; }
+.animate-page .pbar-col:nth-child(4) .bar-fill { animation-delay: 0.28s; }
+.animate-page .pbar-col:nth-child(5) .bar-fill { animation-delay: 0.34s; }
+.animate-page .pbar-col:nth-child(6) .bar-fill { animation-delay: 0.40s; }
+
+@keyframes barGrow {
+  from { transform: scaleY(0); opacity: 0.4; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+/* --- 7. Modal Bottom Sheet & Tab Bar Pill Pop --- */
+.modal-backdrop:not(.hidden) {
+  animation: backdropFade 0.22s ease both;
+}
+
+.modal-backdrop:not(.hidden) .modal-sheet {
+  animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes backdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sheetSlideUp {
+  from { opacity: 0.6; transform: translateY(36px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.v4-bottom-nav .nav-item.active .nav-pill {
+  animation: pillPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pillPop {
+  0% { transform: scale(0.84); }
+  100% { transform: scale(1); }
+}
+
+/* --- 8. Gelembung Chat Sera AI & Indikator Mengetik --- */
+.ai-bubble {
+  animation: bubblePop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bubblePop {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ai-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.ai-typing-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #169BF3;
+  animation: typingBounce 1s ease-in-out infinite;
+}
+
+.ai-typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+.ai-typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+@keyframes typingBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* --- 9. Interaksi Sentuh Halus pada Kartu & Tombol --- */
+.qa-tile,
+.lainnya-tile,
+.invoice-card,
+.edu-item,
+.due-alert-banner {
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lainnya-tile:active,
+.invoice-card:active,
+.edu-item:active,
+.due-alert-banner:active {
+  transform: scale(0.985);
+}
+
+/* Hormati pengaturan aksesibilitas perangkat jika kurangi gerak aktif */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

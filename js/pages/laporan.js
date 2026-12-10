@@ -1,5 +1,5 @@
 /* =========================================================
-   HALAMAN: LAPORAN LABA RUGI, ARUS KAS & SKOR KUR
+   HALAMAN: LAPORAN LABA RUGI, ARUS KAS & SKOR KUR (v4.1)
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
@@ -15,9 +15,7 @@ Kasera.pages.renderLaporan = function () {
     <div class="v4-top-bar">
       <div style="display:flex; align-items:center; gap:10px;">
         <button class="v4-circle-btn" style="width:36px; height:36px;" onclick="Kasera.switchTab('lainnya')" title="Kembali">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-            <path d="M15 18l-6-6 6-6"></path>
-          </svg>
+          ${Kasera.icon('kembali', 18)}
         </button>
         <h1 class="v4-page-title" style="font-size:21px;">Laporan Keuangan</h1>
       </div>
@@ -28,8 +26,10 @@ Kasera.pages.renderLaporan = function () {
   if (isKasirMode) {
     return `
       ${headerHtml}
-      <div class="card" style="text-align:center; padding: 36px 20px;">
-        <div style="font-size: 40px; margin-bottom: 10px;">🔒</div>
+      <div class="card" style="text-align:center; padding: 34px 20px;">
+        <div style="display:flex; justify-content:center; margin-bottom:12px;">
+          ${Kasera.icon('gembok', 30, 'lg')}
+        </div>
         <h3 style="margin-bottom: 6px;">Laporan Khusus Pemilik</h3>
         <p style="font-size: 13px; color: var(--slate-500); line-height: 1.5; margin-bottom: 16px;">
           Saat Mode Kasir aktif, karyawan tidak dapat melihat total laba bersih, rincian penyusutan alat, atau mengekspor laporan.
@@ -51,13 +51,13 @@ Kasera.pages.renderLaporan = function () {
           <div style="font-size: 12px; color: var(--slate-500);">${Kasera.escapeHtml(profile.businessName)} • Desember 2026</div>
         </div>
 
-        <div style="font-size:11px; font-weight:800; color:var(--slate-400); letter-spacing:0.6px; margin-top:6px;">PEMASUKAN</div>
+        <div style="font-size:11px; font-weight:700; color:var(--slate-400); letter-spacing:0.6px; margin-top:6px;">PEMASUKAN</div>
         <div class="report-row">
           <span>Total Penjualan &amp; Pemasukan</span>
           <strong style="color:#138A57;">${Kasera.formatRp(sum.totalMasuk)}</strong>
         </div>
 
-        <div style="font-size:11px; font-weight:800; color:var(--slate-400); letter-spacing:0.6px; margin-top:11px;">BIAYA USAHA &amp; PENYUSUTAN</div>
+        <div style="font-size:11px; font-weight:700; color:var(--slate-400); letter-spacing:0.6px; margin-top:11px;">BIAYA USAHA &amp; PENYUSUTAN</div>
         <div class="report-row">
           <span>Belanja Barang Dagang</span>
           <span>(${Kasera.formatRp(sum.kulakan)})</span>
@@ -86,14 +86,17 @@ Kasera.pages.renderLaporan = function () {
           <span>${Kasera.formatRp(sum.untungBersih)}</span>
         </div>
 
-        <div class="info-banner" style="margin-top: 12px; margin-bottom: 0;">
-          🏠 <strong>Uang Pribadi Terpisah:</strong> Pengambilan pribadi sebesar <strong>${Kasera.formatRp(sum.totalAmbilPribadi)}</strong> tidak mencampuri perhitungan laba usaha.
+        <div class="info-banner" style="margin-top: 12px; margin-bottom: 0; display:flex; align-items:flex-start; gap:8px;">
+          ${Kasera.icon('rumah', 18)}
+          <span><strong>Uang Pribadi Terpisah:</strong> Pengambilan pribadi sebesar <strong>${Kasera.formatRp(sum.totalAmbilPribadi)}</strong> tidak mencampuri perhitungan laba usaha.</span>
         </div>
       </div>
 
       ${!isPro ? `
         <div class="card" style="margin-bottom: 14px; background: #FFF8DC; border-color: #F5DC87;">
-          <div style="font-size: 13px; font-weight: 800; margin-bottom: 4px;">✨ Paket Gratis vs Kasera Pro</div>
+          <div class="inline-title-ico" style="font-size: 13px; font-weight: 800; margin-bottom: 5px;">
+            ${Kasera.icon('kilau', 16)} Paket Gratis vs Kasera Pro
+          </div>
           <p style="font-size: 12px; color: var(--navy-700); line-height: 1.45; margin-bottom: 10px;">
             Aktifkan <strong>Kasera Pro</strong> untuk mengunduh laporan Laba Rugi resmi (PDF &amp; Excel) siap lampirkan ke bank.
           </p>
@@ -104,8 +107,12 @@ Kasera.pages.renderLaporan = function () {
       ` : ''}
 
       <div class="grid-2 no-print" style="gap:10px;">
-        <button class="btn btn-outline" onclick="Kasera.handleExportPDF()">📄 PDF <span class="badge-pro">PRO</span></button>
-        <button class="btn btn-primary" onclick="Kasera.handleExportCSV()">📊 Excel <span class="badge-pro">PRO</span></button>
+        <button class="btn btn-outline inline-title-ico" style="justify-content:center;" onclick="Kasera.handleExportPDF()">
+          ${Kasera.icon('dokumen', 16)} PDF <span class="badge-pro">PRO</span>
+        </button>
+        <button class="btn btn-primary inline-title-ico" style="justify-content:center;" onclick="Kasera.handleExportCSV()">
+          Excel <span class="badge-pro">PRO</span>
+        </button>
       </div>
     `;
   } else if (reportTab === 'arus') {
@@ -129,17 +136,17 @@ Kasera.pages.renderLaporan = function () {
       <div class="card">
         <div style="font-size: 15px; font-weight: 800; margin-bottom: 8px;">Posisi Saldo Saat Ini</div>
         <div class="report-row">
-          <span>💵 Uang Laci (Tunai)</span>
+          <span class="inline-title-ico">${Kasera.icon('tunai', 16)} Uang Laci (Tunai)</span>
           <strong>${Kasera.formatRp(sum.saldoTunai)}</strong>
         </div>
         <div class="report-row">
-          <span>📱 Rekening &amp; QRIS</span>
+          <span class="inline-title-ico">${Kasera.icon('qris', 16)} Rekening &amp; QRIS</span>
           <strong>${Kasera.formatRp(sum.saldoQRIS)}</strong>
         </div>
         <div class="report-row" style="border-bottom:none;">
-          <span>🔎 Mutasi Belum Dicatat</span>
+          <span class="inline-title-ico">${Kasera.icon('cari', 16)} Mutasi Belum Dicatat</span>
           <button class="section-link" onclick="Kasera.openReviewBankModal()">
-            ${sum.pendingBank.length > 0 ? `${sum.pendingBank.length} perlu ditinjau` : 'Semua cocok ✓'}
+            ${sum.pendingBank.length > 0 ? `${sum.pendingBank.length} perlu ditinjau` : 'Semua cocok'}
           </button>
         </div>
       </div>
@@ -176,10 +183,10 @@ Kasera.pages.renderLaporan = function () {
               Estimasi cicilan ~${Kasera.formatRp(sum.plafonAman / 24)}/bln (tenor 24 bln, aman &lt; 30% laba).
             </div>
           </div>
-          <div style="font-size:12.5px; color:var(--navy-700); line-height:1.65;">
-            ✅ Pencatatan kas rutin &amp; terstruktur.<br/>
-            ✅ Penyusutan alat sudah diperhitungkan (${Kasera.formatRp(sum.totalPenyusutan)}/bln).<br/>
-            ✅ Uang pribadi terpisah dari kas usaha.
+          <div class="list-stack" style="gap:7px; font-size:12.5px; color:var(--navy-700);">
+            <div class="inline-title-ico">${Kasera.icon('centang', 16)} Pencatatan kas rutin &amp; terstruktur.</div>
+            <div class="inline-title-ico">${Kasera.icon('centang', 16)} Penyusutan alat diperhitungkan (${Kasera.formatRp(sum.totalPenyusutan)}/bln).</div>
+            <div class="inline-title-ico">${Kasera.icon('centang', 16)} Uang pribadi terpisah dari kas usaha.</div>
           </div>
         ` : `
           <p style="font-size: 13px; color: var(--slate-500); line-height: 1.5; margin-bottom: 12px;">

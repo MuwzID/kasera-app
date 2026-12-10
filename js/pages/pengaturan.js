@@ -1,5 +1,5 @@
 /* =========================================================
-   HALAMAN: LAINNYA (MENU LENGKAP, DEMO P2MW & PENGATURAN)
+   HALAMAN: LAINNYA (MENU LENGKAP, DEMO P2MW & SERA AI v4.1)
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
@@ -29,25 +29,25 @@ Kasera.pages.renderLainnya = function () {
     <!-- Grid 2x2 Pintasan Modul Utama -->
     <div class="lainnya-grid">
       <button class="lainnya-tile" onclick="Kasera.switchTab('laporan')">
-        <div class="lainnya-tile-ico">📊</div>
+        ${Kasera.icon('grafik', 22, true)}
         <div class="lainnya-tile-title">Laporan &amp; KUR</div>
         <div class="lainnya-tile-sub">Laba rugi, arus kas, skor KUR</div>
       </button>
 
       <button class="lainnya-tile" onclick="Kasera.openStokModal('dagang')">
-        <div class="lainnya-tile-ico">📦</div>
+        ${Kasera.icon('kardus', 22, true)}
         <div class="lainnya-tile-title">Stok Barang</div>
         <div class="lainnya-tile-sub">Pantau &amp; ubah stok jualan</div>
       </button>
 
       <button class="lainnya-tile" onclick="Kasera.openStokModal('peralatan')">
-        <div class="lainnya-tile-ico">🔧</div>
+        ${Kasera.icon('perkakas', 22, true)}
         <div class="lainnya-tile-title">Peralatan &amp; Susut</div>
         <div class="lainnya-tile-sub">Atur aset &amp; % penyusutan</div>
       </button>
 
       <button class="lainnya-tile" onclick="Kasera.openEduModal('edu-1')">
-        <div class="lainnya-tile-ico">📚</div>
+        ${Kasera.icon('buku', 22, true)}
         <div class="lainnya-tile-title">Edukasi UMKM</div>
         <div class="lainnya-tile-sub">Panduan kas &amp; akuntansi</div>
       </button>
@@ -55,8 +55,8 @@ Kasera.pages.renderLainnya = function () {
 
     <!-- Panel Kontrol Demo P2MW -->
     <div class="card" style="margin-bottom: 14px;">
-      <div style="font-size: 14px; font-weight: 800; margin-bottom: 4px; color: var(--blue-600);">
-        ⚡ Panel Simulasi Demo (P2MW)
+      <div class="inline-title-ico" style="font-size: 14px; font-weight: 800; margin-bottom: 6px; color: var(--blue-600);">
+        ${Kasera.icon('petir', 18)} Panel Simulasi Demo (P2MW)
       </div>
 
       <div class="setting-row">
@@ -86,8 +86,8 @@ Kasera.pages.renderLainnya = function () {
     <div class="card" style="margin-bottom: 14px;">
       <div class="section-head">
         <div>
-          <span class="section-title">👥 Pengguna &amp; Peran</span>
-          <div style="font-size: 11px; color: var(--slate-500);">Kelola karyawan, peran akses &amp; gaji</div>
+          <span class="section-title inline-title-ico">${Kasera.icon('tim', 19)} Pengguna &amp; Peran</span>
+          <div style="font-size: 11px; color: var(--slate-500); margin-top:2px;">Kelola karyawan, peran akses &amp; gaji</div>
         </div>
         <button class="btn btn-outline btn-sm" onclick="Kasera.openStaffModal()">+ Tambah</button>
       </div>
@@ -96,7 +96,7 @@ Kasera.pages.renderLainnya = function () {
         ${staff.map((s) => `
           <div style="display:flex; justify-content:space-between; align-items:center; padding: 9px 11px; background:#F4F9FF; border-radius: 13px;">
             <div>
-              <div style="font-size: 13px; font-weight: 800;">
+              <div style="font-size: 13px; font-weight: 700;">
                 ${Kasera.escapeHtml(s.name)} <span style="font-weight:600; color:var(--blue-600);">• ${Kasera.escapeHtml(s.role)}</span>
               </div>
               <div style="font-size: 11px; color: var(--slate-500);">
@@ -111,31 +111,50 @@ Kasera.pages.renderLainnya = function () {
       </div>
     </div>
 
-    <!-- Bantuan & Privasi -->
+    <!-- Bantuan, Sera AI & Privasi -->
     <div class="card" style="margin-bottom: 14px;">
-      <div style="font-size: 14px; font-weight: 800; margin-bottom: 4px;">📖 Bantuan &amp; Informasi</div>
+      <div class="inline-title-ico" style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">
+        ${Kasera.icon('tip', 18)} Bantuan &amp; Informasi
+      </div>
+
+      <button class="menu-btn-row" onclick="Kasera.openAiModal()">
+        <div style="display:flex; align-items:center; gap:10px;">
+          ${Kasera.icon('teman-ai', 18, 'sm')}
+          <div>
+            <div class="setting-title">Tanya Sera AI</div>
+            <div class="setting-desc">Asisten pintar analisis laba, stok &amp; skor KUR</div>
+          </div>
+        </div>
+        ${Kasera.icon('panah-kanan', 16)}
+      </button>
 
       <button class="menu-btn-row" onclick="Kasera.openGuideModal()">
-        <div>
-          <div class="setting-title">Panduan Penggunaan Aplikasi</div>
-          <div class="setting-desc">Langkah cepat memakai Kasera untuk pengguna baru</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          ${Kasera.icon('buku', 18, 'sm')}
+          <div>
+            <div class="setting-title">Panduan Penggunaan Aplikasi</div>
+            <div class="setting-desc">Langkah cepat memakai Kasera untuk pengguna baru</div>
+          </div>
         </div>
-        <span style="font-weight:800; color:var(--blue-600);">›</span>
+        ${Kasera.icon('panah-kanan', 16)}
       </button>
 
       <button class="menu-btn-row" onclick="Kasera.openPrivacyModal()">
-        <div>
-          <div class="setting-title">Kebijakan &amp; Privasi</div>
-          <div class="setting-desc">Perlindungan data usaha (Standar Play Store)</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          ${Kasera.icon('perisai', 18, 'sm')}
+          <div>
+            <div class="setting-title">Kebijakan &amp; Privasi</div>
+            <div class="setting-desc">Perlindungan data usaha (Standar Play Store)</div>
+          </div>
         </div>
-        <span style="font-weight:800; color:var(--blue-600);">›</span>
+        ${Kasera.icon('panah-kanan', 16)}
       </button>
     </div>
 
     <!-- CCTV Catatan (Audit Log) -->
     <div class="card" style="margin-bottom: 14px;">
       <div class="section-head">
-        <span class="section-title">CCTV Catatan (Audit Log)</span>
+        <span class="section-title inline-title-ico">${Kasera.icon('perisai', 18)} CCTV Catatan (Audit Log)</span>
         <span class="badge-pro">PRO</span>
       </div>
       <div class="list-stack" style="gap: 8px;">

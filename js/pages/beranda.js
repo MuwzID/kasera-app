@@ -1,5 +1,5 @@
 /* =========================================================
-   HALAMAN: BERANDA (LAYOUT v4 + TEMA KASERA)
+   HALAMAN: BERANDA (v4.1 — INTER + IKON DUOTONE KASERA)
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
@@ -31,17 +31,15 @@ Kasera.pages.renderBeranda = function () {
       </div>
 
       <button class="v4-circle-btn" title="Notifikasi & Pengingat" onclick="Kasera.openNotifModal()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-        </svg>
+        ${Kasera.icon('bel', 21)}
         ${sum.notifCount > 0 ? `<span class="v4-bell-dot">${sum.notifCount}</span>` : ''}
       </button>
     </div>
 
     ${isKasirMode ? `
-      <div class="info-banner" style="margin-bottom:12px;">
-        🔒 <strong>Mode Kasir Aktif:</strong> Laba bersih &amp; tombol hapus catatan dikunci otomatis.
+      <div class="info-banner" style="margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+        ${Kasera.icon('gembok', 18)}
+        <span><strong>Mode Kasir Aktif:</strong> Laba bersih &amp; tombol hapus catatan dikunci otomatis.</span>
       </div>
     ` : ''}
 
@@ -49,11 +47,9 @@ Kasera.pages.renderBeranda = function () {
     <div class="hero-kas-card" onclick="Kasera.switchTab('kasbank')">
       <div class="hero-kas-top">
         <span class="hero-kas-label">Total Kas &amp; Bank</span>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.9;">
-          <path d="M3 21h18"></path>
-          <path d="M3 10h18"></path>
-          <path d="M5 6l7-3 7 3"></path>
-          <path d="M6 10v11M10 10v11M14 10v11M18 10v11"></path>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.92;">
+          <path d="M3.5 19.5h17M4.5 9.5h15L12 4.5 4.5 9.5zM7.2 10v9.5M12 10v9.5M16.8 10v9.5"></path>
+          <circle cx="12" cy="7.5" r="1.2" fill="#FFD13B" stroke="none"></circle>
         </svg>
       </div>
 
@@ -62,9 +58,9 @@ Kasera.pages.renderBeranda = function () {
       </div>
 
       <div class="hero-kas-pill">
-        <span>💵 Tunai ${Kasera.formatCompactRp(sum.saldoTunai)}</span>
-        <span style="opacity:0.35;">|</span>
-        <span>📱 Bank ${Kasera.formatCompactRp(sum.saldoQRIS)}</span>
+        <span class="inline-title-ico">${Kasera.icon('tunai', 15)} Tunai ${Kasera.formatCompactRp(sum.saldoTunai)}</span>
+        <span style="opacity:0.3;">|</span>
+        <span class="inline-title-ico">${Kasera.icon('qris', 15)} Bank ${Kasera.formatCompactRp(sum.saldoQRIS)}</span>
       </div>
     </div>
 
@@ -100,46 +96,22 @@ Kasera.pages.renderBeranda = function () {
     <!-- 4 Pintasan Cepat: Faktur, Tagihan, Scan, Catat -->
     <div class="quick-action-grid">
       <button class="qa-item" onclick="Kasera.openInvoiceModal('penjualan')">
-        <span class="qa-tile blue">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-          </svg>
-        </span>
+        <span class="qa-tile">${Kasera.icon('nota', 24)}</span>
         <span class="qa-label">Faktur</span>
       </button>
 
       <button class="qa-item" onclick="Kasera.openInvoiceModal('pembelian')">
-        <span class="qa-tile amber">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"></circle>
-            <polyline points="12 7 12 12 15 14"></polyline>
-          </svg>
-        </span>
+        <span class="qa-tile">${Kasera.icon('jam', 24)}</span>
         <span class="qa-label">Tagihan</span>
       </button>
 
       <button class="qa-item" onclick="Kasera.triggerScanNota()">
-        <span class="qa-tile indigo">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 7V5a1 1 0 0 1 1-1h2"></path>
-            <path d="M20 7V5a1 1 0 0 0-1-1h-2"></path>
-            <path d="M4 17v2a1 1 0 0 0 1 1h2"></path>
-            <path d="M20 17v2a1 1 0 0 1-1 1h-2"></path>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-          </svg>
-        </span>
+        <span class="qa-tile">${Kasera.icon('scan', 24)}</span>
         <span class="qa-label">Scan</span>
       </button>
 
       <button class="qa-item" onclick="Kasera.openTxModal('masuk')">
-        <span class="qa-tile green">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-            <path d="M12 5v14M5 12h14"></path>
-          </svg>
-        </span>
+        <span class="qa-tile">${Kasera.icon('plus', 24)}</span>
         <span class="qa-label">Catat</span>
       </button>
     </div>
@@ -179,12 +151,7 @@ Kasera.pages.renderBeranda = function () {
     <!-- Banner Pengingat Jatuh Tempo -->
     ${sum.totalDueCount > 0 ? `
       <button class="due-alert-banner" onclick="Kasera.switchTab('penjualan')">
-        <span class="due-alert-ico">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-          </svg>
-        </span>
+        <span class="due-alert-ico">${Kasera.icon('bel', 20)}</span>
         <div>
           <div class="due-alert-title">${sum.totalDueCount} tagihan jatuh tempo minggu ini</div>
           <div class="due-alert-sub">Total ${Kasera.formatCompactRp(sum.totalDueAmount)} • Ingatkan pelanggan</div>
@@ -195,9 +162,12 @@ Kasera.pages.renderBeranda = function () {
     <!-- Mutasi Rekening Perlu Ditinjau -->
     ${sum.pendingBank.length > 0 ? `
       <button class="review-banner" onclick="Kasera.openReviewBankModal()">
-        <div>
-          <strong>🔎 ${sum.pendingBank.length} Mutasi Rekening Perlu Ditinjau</strong>
-          <span>Transfer QRIS / potongan admin bank belum masuk kas</span>
+        <div style="display:flex; align-items:center; gap:10px;">
+          ${Kasera.icon('cari', 19, 'sm')}
+          <div>
+            <strong>${sum.pendingBank.length} Mutasi Rekening Perlu Ditinjau</strong>
+            <span>Transfer QRIS / potongan admin bank belum masuk kas</span>
+          </div>
         </div>
         <span class="badge badge-amber">Tinjau</span>
       </button>
@@ -207,8 +177,10 @@ Kasera.pages.renderBeranda = function () {
     <div class="stok-banner">
       <div class="stok-top">
         <div>
-          <div style="font-size:14px; font-weight:800;">📦 Stok Barang Dagang</div>
-          <div style="font-size:11px; color:var(--slate-500);">Terpisah dari peralatan usaha &amp; penyusutan</div>
+          <div class="inline-title-ico" style="font-size:14px; font-weight:800;">
+            ${Kasera.icon('kardus', 19)} Stok Barang Dagang
+          </div>
+          <div style="font-size:11px; color:var(--slate-500); margin-top:2px;">Terpisah dari peralatan usaha &amp; penyusutan</div>
         </div>
         <button class="btn btn-primary btn-sm" onclick="Kasera.openStokModal('dagang')">Kelola</button>
       </div>
@@ -219,8 +191,11 @@ Kasera.pages.renderBeranda = function () {
           return `
             <div class="stok-mini-card ${isLow ? 'low' : ''}">
               <div class="stok-mini-name">${Kasera.escapeHtml(item.name)}</div>
-              <div class="stok-mini-qty">${item.qty} ${item.unit} ${isLow ? '⚠️' : ''}</div>
-              <div style="font-size:10px; color:var(--slate-500);">${isLow ? 'Stok menipis' : 'Aman'}</div>
+              <div class="stok-mini-qty">
+                <span>${item.qty} ${item.unit}</span>
+                ${isLow ? Kasera.icon('peringatan', 14) : ''}
+              </div>
+              <div style="font-size:10px; color:var(--slate-500); margin-top:1px;">${isLow ? 'Stok menipis' : 'Aman'}</div>
             </div>
           `;
         }).join('')}
@@ -228,7 +203,9 @@ Kasera.pages.renderBeranda = function () {
 
       <div class="stok-foot">
         <span>Nilai stok: <strong>${Kasera.formatCompactRp(sum.totalStokNilai)}</strong></span>
-        <button class="section-link" onclick="Kasera.openStokModal('peralatan')">🔧 Peralatan &amp; Susut →</button>
+        <button class="section-link inline-title-ico" onclick="Kasera.openStokModal('peralatan')">
+          ${Kasera.icon('perkakas', 14)} Peralatan &amp; Susut ${Kasera.icon('panah-kanan', 13)}
+        </button>
       </div>
     </div>
 
@@ -236,7 +213,7 @@ Kasera.pages.renderBeranda = function () {
     <div class="card">
       <div class="section-head">
         <div>
-          <span class="section-title">📚 Edukasi Keuangan UMKM</span>
+          <span class="section-title inline-title-ico">${Kasera.icon('buku', 19)} Edukasi Keuangan UMKM</span>
           <div style="font-size:11px; color:var(--slate-500); margin-top:2px;">Belajar atur kas &amp; akuntansi santai</div>
         </div>
         <span class="badge badge-blue">Service &amp; Educate</span>
@@ -245,12 +222,12 @@ Kasera.pages.renderBeranda = function () {
       <div class="edu-scroll">
         ${Kasera.EDU_ARTICLES.map((art) => `
           <button class="edu-item" onclick="Kasera.openEduModal('${art.id}')">
-            <div class="edu-icon">${art.icon}</div>
+            ${Kasera.icon(art.icon, 20, true)}
             <div style="min-width:0; flex:1;">
               <div class="edu-title">${art.title}</div>
               <div class="edu-meta">${art.tag} • ${art.readTime}</div>
             </div>
-            <span style="color:var(--blue-600); font-weight:800;">›</span>
+            ${Kasera.icon('panah-kanan', 16)}
           </button>
         `).join('')}
       </div>

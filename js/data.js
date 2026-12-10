@@ -1,5 +1,5 @@
 /* =========================================================
-   KASERA v4 — DATA AWAL & KONFIGURASI MASTER
+   KASERA v4.1 — DATA AWAL & KONFIGURASI MASTER
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
@@ -27,7 +27,7 @@ Kasera.CATEGORIES = {
 Kasera.EDU_ARTICLES = [
   {
     id: 'edu-1',
-    icon: '🏠',
+    icon: 'rumah',
     tag: 'Dasar Kas',
     readTime: '2 mnt baca',
     title: 'Kenapa Uang Pribadi Wajib Dipisah dari Kas Usaha?',
@@ -40,7 +40,7 @@ Kasera.EDU_ARTICLES = [
   },
   {
     id: 'edu-2',
-    icon: '🔧',
+    icon: 'perkakas',
     tag: 'Akuntansi Santai',
     readTime: '2 mnt baca',
     title: 'Apa Itu Penyusutan Alat dan Kenapa Penting?',
@@ -53,7 +53,7 @@ Kasera.EDU_ARTICLES = [
   },
   {
     id: 'edu-3',
-    icon: '🏦',
+    icon: 'bank',
     tag: 'Naik Kelas',
     readTime: '3 mnt baca',
     title: '3 Syarat Pembukuan Biar Usaha Makin Siap KUR',
