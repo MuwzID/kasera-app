@@ -21,8 +21,200 @@
   <div class="app-shell">
     <div id="toast" class="toast"></div>
 
-    <!-- LAYAR 01: MASUK & DAFTAR -->
-    <section id="loginScreen" class="login-screen v4-login">
+    <!-- LAYAR 00A: SPLASH SCREEN -->
+    <section id="splashScreen" class="preauth-screen splash-screen">
+      <div class="splash-center">
+        <div class="splash-logo-wrap">
+          <img src="assets/logo-kasera.svg" alt="Logo Kasera" class="splash-logo" />
+        </div>
+        <div class="splash-brand">Kasera</div>
+        <p class="splash-tagline">Kas rapi, usaha naik.</p>
+        <div class="splash-loader"><span></span></div>
+      </div>
+      <div class="preauth-version">Kasera v4.3</div>
+    </section>
+
+    <!-- LAYAR 00B: ONBOARDING 3 SLIDE -->
+    <section id="onboardingScreen" class="preauth-screen onboarding-screen hidden">
+      <div class="ob-top">
+        <div class="ob-brand-mini">
+          <img src="assets/logo-kasera.svg" alt="Kasera" />
+          <span>Kasera</span>
+        </div>
+        <button type="button" class="ob-skip-btn" onclick="Kasera.skipOnboarding()">Lewati</button>
+      </div>
+
+      <div id="obStage" class="ob-stage">
+        <!-- Slide 1 -->
+        <div class="ob-slide active" data-slide="0">
+          <div class="ob-illus-card">
+            <div class="ob-illus-kas">
+              <div class="ob-mini-hero">
+                <span>Total Kas Usaha</span>
+                <strong>Rp 14,97 jt</strong>
+              </div>
+              <div class="ob-mini-pills">
+                <span class="ob-chip-ok">✓ Kas Usaha Rapi</span>
+                <span class="ob-chip-warn">Uang Pribadi Terpisah</span>
+              </div>
+            </div>
+          </div>
+          <h2 class="ob-title">Kas Usaha &amp; Uang Pribadi<br/>Nggak Tercampur Lagi</h2>
+          <p class="ob-desc">
+            Catat pemasukan dan pengeluaran harian cukup 10 detik. Kategori <strong>Ambil Uang Pribadi</strong> otomatis dipisah agar laba usaha tetap jujur.
+          </p>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="ob-slide" data-slide="1">
+          <div class="ob-illus-card">
+            <div class="ob-illus-chart">
+              <div class="ob-mini-bars">
+                <span style="height: 36%;"></span>
+                <span style="height: 55%;"></span>
+                <span style="height: 48%;"></span>
+                <span style="height: 76%;"></span>
+                <span class="hl" style="height: 94%;"></span>
+              </div>
+              <div class="ob-mini-badge-row">
+                <span class="ob-chip-ok">Stok Aman</span>
+                <span class="ob-chip-blue">Susut Alat Otomatis</span>
+              </div>
+            </div>
+          </div>
+          <h2 class="ob-title">Laba Rugi &amp; Stok Otomatis<br/>Tanpa Ribet Akuntansi</h2>
+          <p class="ob-desc">
+            Pantau stok barang dagang, penyusutan peralatan, faktur jatuh tempo, hingga <strong>Skor Kesiapan KUR</strong> dalam satu tampilan sederhana.
+          </p>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="ob-slide" data-slide="2">
+          <div class="ob-illus-card">
+            <div class="ob-illus-sera">
+              <svg class="ob-sera-svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="seraGradOb" x1="15%" y1="10%" x2="88%" y2="88%">
+                    <stop offset="0%" stop-color="#76D5FF"></stop>
+                    <stop offset="55%" stop-color="#2D96F7"></stop>
+                    <stop offset="100%" stop-color="#1E60E6"></stop>
+                  </linearGradient>
+                </defs>
+                <path d="M34 12H66C82 12 91 21 91 37V52C91 68 82 77 66 77H42C35 84 25 90 13 91C11.4 91 10.7 89.7 11.7 88.6C16.8 83.4 19.6 77.8 19.8 72.3C12.8 67.6 9 59.8 9 49.5V37C9 21 18 12 34 12Z" fill="url(#seraGradOb)"></path>
+                <path class="sera-sparkle sera-sparkle-1" d="M21 24Q21 27 24 27Q21 27 21 30Q21 27 18 27Q21 27 21 24Z" fill="#FFCA28"></path>
+                <path class="sera-sparkle sera-sparkle-2" d="M77 16Q77 25 85.5 25Q77 25 77 34Q77 25 68.5 25Q77 25 77 16Z" fill="#FFCA28"></path>
+                <path class="sera-sparkle sera-sparkle-3" d="M84 34.5Q84 38 87.5 38Q84 38 84 41.5Q84 38 80.5 38Q84 38 84 34.5Z" fill="#FFCA28"></path>
+                <g class="sera-eyes-blink">
+                  <circle cx="35.5" cy="46.5" r="11.8" fill="#FFFFFF"></circle>
+                  <circle cx="64.5" cy="46.5" r="11.8" fill="#FFFFFF"></circle>
+                  <g class="sera-pupils">
+                    <circle cx="34" cy="44" r="5.6" fill="#132E96"></circle>
+                    <circle cx="32" cy="42" r="2.1" fill="#FFFFFF"></circle>
+                    <circle cx="63" cy="44" r="5.6" fill="#132E96"></circle>
+                    <circle cx="61" cy="42" r="2.1" fill="#FFFFFF"></circle>
+                  </g>
+                </g>
+              </svg>
+              <div class="ob-sera-bubble">"Laba bulan ini naik 12,4%!"</div>
+            </div>
+          </div>
+          <h2 class="ob-title">Belajar &amp; Konsultasi<br/>Bareng Sera AI</h2>
+          <p class="ob-desc">
+            Didukung konsep <strong>Service &amp; Educate</strong>: ada panduan keuangan singkat dan <strong>Sera AI</strong> yang siap bantu cek kesehatan usahamu kapan saja.
+          </p>
+        </div>
+      </div>
+
+      <div class="ob-footer">
+        <div class="ob-dots">
+          <button type="button" class="ob-dot active" data-dot="0" onclick="Kasera.goOnboardingSlide(0)"></button>
+          <button type="button" class="ob-dot" data-dot="1" onclick="Kasera.goOnboardingSlide(1)"></button>
+          <button type="button" class="ob-dot" data-dot="2" onclick="Kasera.goOnboardingSlide(2)"></button>
+        </div>
+
+        <button id="obNextBtn" type="button" class="btn btn-primary btn-block ob-cta-btn" onclick="Kasera.nextOnboarding()">
+          Lanjut
+        </button>
+
+        <div class="preauth-version" style="margin-top: 12px;">Kasera v4.3 • Service &amp; Educate UMKM</div>
+      </div>
+    </section>
+
+    <!-- LAYAR 00C: PILIH PAKET (GRATIS & TRIAL 7 HARI) -->
+    <section id="planScreen" class="preauth-screen plan-screen hidden">
+      <div class="plan-top">
+        <button type="button" class="v4-circle-btn" style="width:36px; height:36px;" onclick="Kasera.showPreAuthScreen('onboardingScreen')" title="Kembali">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1261C9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 6 9 12 15 18"></polyline>
+          </svg>
+        </button>
+        <span class="plan-step-pill">Langkah 1 dari 2</span>
+      </div>
+
+      <div class="plan-header">
+        <h2 class="plan-title">Pilih Paket Kasera</h2>
+        <p class="plan-sub">Mulai gratis selamanya atau nikmati uji coba gratis seluruh fitur Pro selama 7 hari.</p>
+      </div>
+
+      <div class="plan-list">
+        <!-- Paket Gratis -->
+        <div class="plan-card" onclick="Kasera.selectPlan('free')">
+          <div class="plan-card-head">
+            <div>
+              <div class="plan-name">Kasera Gratis</div>
+              <div class="plan-price">Rp 0 <span>/ selamanya</span></div>
+            </div>
+            <span class="badge badge-green">Gratis Selamanya</span>
+          </div>
+          <p class="plan-fit">Cocok untuk warung, kedai, &amp; UMKM mikro yang baru mulai merapikan kas harian.</p>
+          <ul class="plan-features">
+            <li>Pencatatan pemasukan &amp; pengeluaran harian</li>
+            <li>Pemisahan otomatis <strong>Ambil Uang Pribadi</strong></li>
+            <li>Stok barang dagang, peralatan &amp; penyusutan</li>
+            <li>Edukasi keuangan &amp; tanya <strong>Sera AI</strong> dasar</li>
+          </ul>
+          <button type="button" class="btn btn-outline btn-block">Pilih Paket Gratis</button>
+        </div>
+
+        <!-- Paket Pro Trial 7 Hari -->
+        <div class="plan-card featured" onclick="Kasera.selectPlan('pro')">
+          <div class="plan-card-head">
+            <div>
+              <div class="plan-name">Kasera Pro</div>
+              <div class="plan-price">Rp 25.000 <span>/ bulan</span></div>
+            </div>
+            <span class="badge-pro">TRIAL 7 HARI</span>
+          </div>
+          <p class="plan-fit">Cocok untuk UMKM berkembang yang ingin scan nota otomatis, laporan siap KUR &amp; kontrol kasir.</p>
+          <ul class="plan-features">
+            <li>Semua fitur Paket Gratis + <strong>Kamera Scan Nota AI</strong></li>
+            <li>Ekspor Laba Rugi PDF &amp; Excel siap ajukan KUR</li>
+            <li>Pengingat tagihan jatuh tempo 1-klik via WA</li>
+            <li>Mode Kasir Anti-Curang &amp; CCTV Catatan</li>
+          </ul>
+          <button type="button" class="btn btn-primary btn-block">Mulai Trial 7 Hari Gratis</button>
+        </div>
+      </div>
+
+      <div class="plan-footer-link">
+        Sudah punya akun?
+        <button type="button" class="link-btn" onclick="Kasera.openLoginDirectly()">Masuk di sini</button>
+      </div>
+    </section>
+
+    <!-- LAYAR 01: BUAT AKUN & MASUK -->
+    <section id="loginScreen" class="login-screen v4-login hidden">
+      <div class="login-top-nav">
+        <button type="button" class="v4-circle-btn" style="width:36px; height:36px;" onclick="Kasera.showPreAuthScreen('planScreen')" title="Pilih Paket">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1261C9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 6 9 12 15 18"></polyline>
+          </svg>
+        </button>
+        <button id="selectedPlanChip" type="button" class="plan-active-chip" onclick="Kasera.showPreAuthScreen('planScreen')">
+          Paket: Gratis ▾
+        </button>
+      </div>
+
       <div class="login-hero v4-login-hero">
         <img src="assets/logo-kasera.svg" alt="Logo Kasera" class="login-logo" />
         <div class="login-brand">Kasera</div>
@@ -31,70 +223,104 @@
 
       <form class="login-sheet-card" onsubmit="Kasera.login(event)">
         <div class="auth-segment">
-          <button id="tabLoginMasuk" type="button" class="auth-seg-btn active" onclick="Kasera.setAuthMode('masuk')">Masuk</button>
-          <button id="tabLoginDaftar" type="button" class="auth-seg-btn" onclick="Kasera.setAuthMode('daftar')">Daftar</button>
+          <button id="tabLoginDaftar" type="button" class="auth-seg-btn active" onclick="Kasera.setAuthMode('daftar')">Buat Akun</button>
+          <button id="tabLoginMasuk" type="button" class="auth-seg-btn" onclick="Kasera.setAuthMode('masuk')">Masuk</button>
         </div>
 
-        <h2 id="loginFormTitle" class="auth-heading">Masuk ke Kasera</h2>
+        <h2 id="loginFormTitle" class="auth-heading">Buat Akun Kasera</h2>
 
-        <div id="registerFields" class="hidden">
+        <div id="registerFields">
           <div class="input-group">
             <label class="input-label" for="regOwner">Nama Pemilik</label>
-            <div class="input-icon-wrap">
+            <div class="input-left-wrap">
+              <span class="input-left-box">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="3.6" fill="#FFE599" stroke="#1261C9"></circle>
+                  <path d="M5 20a7 7 0 0 1 14 0" stroke="#1261C9"></path>
+                </svg>
+              </span>
               <input id="regOwner" type="text" class="input-field" placeholder="Contoh: Habib" />
-              <svg class="input-right-ico" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="8" r="3.6" fill="#FFE599" stroke="#1261C9"></circle>
-                <path d="M5 20a7 7 0 0 1 14 0" stroke="#1261C9"></path>
-              </svg>
             </div>
           </div>
+
+          <div class="input-group">
+            <label class="input-label" for="regUsername">Username</label>
+            <div class="input-left-wrap">
+              <span class="input-left-box" style="font-weight:800; color:#1261C9; font-size:14px;">@</span>
+              <input id="regUsername" type="text" class="input-field" placeholder="contoh: habib_barokah" autocapitalize="none" />
+            </div>
+          </div>
+
           <div class="input-group">
             <label class="input-label" for="regBiz">Nama Usaha</label>
-            <div class="input-icon-wrap">
+            <div class="input-left-wrap">
+              <span class="input-left-box">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 9l1.5-4h13L20 9" stroke="#1261C9"></path>
+                  <path d="M5 10v9h14v-9" stroke="#1261C9"></path>
+                  <rect x="9.5" y="13.5" width="5" height="5.5" rx="1" fill="#F8BA1A"></rect>
+                </svg>
+              </span>
               <input id="regBiz" type="text" class="input-field" placeholder="Contoh: Warung Sembako Barokah" />
-              <svg class="input-right-ico" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 9l1.5-4h13L20 9" stroke="#1261C9"></path>
-                <path d="M5 10v9h14v-9" stroke="#1261C9"></path>
-                <rect x="9.5" y="13.5" width="5" height="5.5" rx="1" fill="#F8BA1A"></rect>
-              </svg>
             </div>
           </div>
         </div>
 
         <div class="input-group">
           <label class="input-label" for="loginEmail">Email</label>
-          <div class="input-icon-wrap">
-            <input id="loginEmail" type="email" class="input-field" value="demo@kasera.id" placeholder="nama@usaha.com" required />
-            <svg class="input-right-ico" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 7l8 5.5L20 7" fill="#FFE599" stroke="#1261C9"></path>
-              <rect x="3.5" y="5.5" width="17" height="13" rx="3" stroke="#1261C9"></rect>
-            </svg>
+          <div class="input-left-wrap">
+            <span class="input-left-box">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7l8 5.5L20 7" fill="#FFE599" stroke="#1261C9"></path>
+                <rect x="3.5" y="5.5" width="17" height="13" rx="3" stroke="#1261C9"></rect>
+              </svg>
+            </span>
+            <input id="loginEmail" type="email" class="input-field" value="usaha@kasera.id" placeholder="nama@usaha.com" required />
           </div>
         </div>
 
         <div class="input-group">
           <label class="input-label" for="loginPass">Kata sandi</label>
-          <div class="input-icon-wrap">
+          <div class="input-left-wrap has-right-btn">
+            <span class="input-left-box">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="10.5" width="14" height="9.5" rx="3" stroke="#1261C9"></rect>
+                <path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7" stroke="#1261C9"></path>
+                <circle cx="12" cy="15.2" r="1.4" fill="#F8BA1A"></circle>
+              </svg>
+            </span>
             <input id="loginPass" type="password" class="input-field" value="kasera2026" placeholder="••••••••" required />
-            <svg class="input-right-ico" viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="5" y="10.5" width="14" height="9.5" rx="3" stroke="#1261C9"></rect>
-              <path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7" stroke="#1261C9"></path>
-              <circle cx="12" cy="15.2" r="1.4" fill="#F8BA1A"></circle>
-            </svg>
+            <button id="togglePassBtn" type="button" class="input-eye-btn" onclick="Kasera.togglePasswordVis()" title="Lihat/Sembunyikan Sandi">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
           </div>
         </div>
 
         <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-block" style="margin-top: 6px; padding: 13px;">
-          Masuk
+          Buat Akun &amp; Mulai
         </button>
 
-        <button type="button" class="btn btn-google btn-block" onclick="Kasera.loginGoogle()">
-          Masuk dengan Google
-        </button>
+        <div class="auth-divider"><span>atau masuk cepat</span></div>
 
-        <div id="forgotPassRow" style="text-align: center; margin-top: 14px;">
-          <button type="button" class="link-btn" onclick="Kasera.showToast('Tautan atur ulang sandi dikirim ke email demo@kasera.id')">
+        <div class="grid-2" style="gap: 10px;">
+          <button type="button" class="btn btn-google-sm" onclick="Kasera.loginGoogle()">
+            <span class="g-dot">G</span> Google
+          </button>
+          <button type="button" class="btn btn-demo-sm" onclick="Kasera.quickDemoLogin()">
+            Coba Langsung
+          </button>
+        </div>
+
+        <div class="auth-bottom-links">
+          <button type="button" class="link-btn" onclick="Kasera.showToast('Tautan atur ulang sandi dikirim ke emailmu')">
             Lupa kata sandi?
+          </button>
+          <span style="opacity:0.35;">•</span>
+          <button type="button" class="link-btn" onclick="Kasera.replayOnboarding()">
+            Lihat Tur Aplikasi
           </button>
         </div>
       </form>
@@ -104,7 +330,7 @@
     <div id="mainApp" class="hidden">
       <main id="pageContainer" class="app-content v4-content"></main>
 
-      <!-- FLOATING ACTION CLUSTER (SCAN + SERA AI MASCOT + FAB PLUS KUNING) -->
+      <!-- FLOATING ACTION CLUSTER (SCAN + SERA AI + FAB PLUS KUNING) -->
       <div id="floatingCluster" class="float-cluster">
         <button id="fabPlusBtn" class="fab-yellow hidden" title="Tambah Catatan / Faktur" onclick="Kasera.handleContextualFab()">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
@@ -132,13 +358,10 @@
                   <stop offset="100%" stop-color="#1E60E6"></stop>
                 </linearGradient>
               </defs>
-              <!-- Badan Gelembung Chat -->
               <path d="M34 12H66C82 12 91 21 91 37V52C91 68 82 77 66 77H42C35 84 25 90 13 91C11.4 91 10.7 89.7 11.7 88.6C16.8 83.4 19.6 77.8 19.8 72.3C12.8 67.6 9 59.8 9 49.5V37C9 21 18 12 34 12Z" fill="url(#seraGradFab)"></path>
-              <!-- 3 Bintang Kuning Berkilau -->
               <path class="sera-sparkle sera-sparkle-1" d="M21 24Q21 27 24 27Q21 27 21 30Q21 27 18 27Q21 27 21 24Z" fill="#FFCA28"></path>
               <path class="sera-sparkle sera-sparkle-2" d="M77 16Q77 25 85.5 25Q77 25 77 34Q77 25 68.5 25Q77 25 77 16Z" fill="#FFCA28"></path>
               <path class="sera-sparkle sera-sparkle-3" d="M84 34.5Q84 38 87.5 38Q84 38 84 41.5Q84 38 80.5 38Q84 38 84 34.5Z" fill="#FFCA28"></path>
-              <!-- Mata Berkedip & Pupil Melirik -->
               <g class="sera-eyes-blink">
                 <circle cx="35.5" cy="46.5" r="11.8" fill="#FFFFFF"></circle>
                 <circle cx="64.5" cy="46.5" r="11.8" fill="#FFFFFF"></circle>
@@ -154,7 +377,7 @@
         </div>
       </div>
 
-      <!-- TAB BAR BAWAH 5 MENU (IKON DUOTONE KASERA) -->
+      <!-- TAB BAR BAWAH 5 MENU -->
       <nav class="bottom-nav v4-bottom-nav">
         <button class="nav-item active" data-tab="beranda" onclick="Kasera.switchTab('beranda')">
           <span class="nav-pill">
@@ -215,13 +438,95 @@
       </nav>
     </div>
 
+    <!-- MODAL: KAMERA SCAN NOTA / STRUK AI -->
+    <div id="scanModal" class="modal-backdrop hidden" onclick="if(event.target===this) Kasera.closeScanModal()">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <span class="sheet-title">Scan Nota &amp; Struk AI</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="Kasera.closeScanModal()">Tutup</button>
+        </div>
+
+        <div class="scan-viewport">
+          <video id="scanVideo" autoplay playsinline muted></video>
+          <img id="scanPreviewImg" class="hidden" alt="Pratinjau Nota" />
+          <canvas id="scanCanvas" class="hidden"></canvas>
+          <div id="scanOverlay" class="scan-overlay">
+            <div class="scan-frame">
+              <div class="scan-beam"></div>
+            </div>
+          </div>
+          <div id="scanFallbackMsg" class="scan-fallback hidden">
+            Kamera tidak aktif atau izin ditolak.<br/>Gunakan tombol <strong>Ambil / Pilih Foto</strong> di bawah.
+          </div>
+        </div>
+
+        <p id="scanStatusText" class="scan-status">Arahkan kamera ke nota/struk belanja, lalu klik Jepret Nota.</p>
+
+        <input id="scanFileInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="Kasera.handleScanFile(event)" />
+
+        <div class="grid-2" style="gap: 10px; margin-top: 10px;">
+          <button id="btnSnapScan" type="button" class="btn btn-primary" onclick="Kasera.captureScanPhoto()">Jepret Nota</button>
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('scanFileInput').click()">Ambil / Pilih Foto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: EDIT PROFIL, USERNAME & FOTO PP -->
+    <div id="profileModal" class="modal-backdrop hidden" onclick="if(event.target===this) Kasera.closeModal('profileModal')">
+      <form class="modal-sheet" onsubmit="Kasera.saveProfile(event)">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <span class="sheet-title">Edit Profil &amp; Foto</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="Kasera.closeModal('profileModal')">Tutup</button>
+        </div>
+
+        <div class="profile-photo-editor">
+          <div id="profileAvatarPreview" class="v4-avatar avatar-xl"></div>
+          <div class="profile-photo-actions">
+            <input id="avatarFileInput" type="file" accept="image/*" class="hidden" onchange="Kasera.handleAvatarSelect(event)" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('avatarFileInput').click()">Ganti Foto PP</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="Kasera.removeAvatar()">Hapus Foto</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="editOwnerName">Nama Pemilik</label>
+          <input id="editOwnerName" type="text" class="input-field" required />
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="editUsername">Username</label>
+          <div class="input-left-wrap">
+            <span class="input-left-box" style="font-weight:800; color:#1261C9; font-size:14px;">@</span>
+            <input id="editUsername" type="text" class="input-field" placeholder="username_kamu" autocapitalize="none" required />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="editBizName">Nama Usaha</label>
+          <input id="editBizName" type="text" class="input-field" required />
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="editBizType">Bidang Usaha</label>
+          <input id="editBizType" type="text" class="input-field" placeholder="Contoh: UMKM Kuliner / Perdagangan" />
+        </div>
+
+        <div class="grid-2" style="gap: 10px; margin-top: 8px;">
+          <button type="button" class="btn btn-outline" onclick="Kasera.closeModal('profileModal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Profil</button>
+        </div>
+      </form>
+    </div>
+
     <!-- MODAL: CATAT TRANSAKSI -->
     <div id="txModal" class="modal-backdrop hidden" onclick="if(event.target===this) Kasera.closeModal('txModal')">
       <form class="modal-sheet" onsubmit="Kasera.submitTransaction(event)">
         <div class="sheet-handle"></div>
         <div class="sheet-header">
           <span class="sheet-title">Catat Transaksi</span>
-          <button type="button" class="btn btn-outline btn-sm" onclick="Kasera.triggerScanNota()" style="display:inline-flex; align-items:center; gap:5px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="Kasera.closeModal('txModal'); Kasera.triggerScanNota()" style="display:inline-flex; align-items:center; gap:5px;">
             Scan Nota <span class="badge-pro">PRO</span>
           </button>
         </div>
@@ -453,7 +758,7 @@
           <strong>2. Kelola Penjualan &amp; Pembelian:</strong> Buat faktur, pantau jatuh tempo, dan tandai lunas 1 klik.<br/>
           <strong>3. Pisahkan Uang Pribadi:</strong> Pilih kategori <em>Ambil Uang Pribadi</em> saat ambil uang usaha untuk kebutuhan rumah.<br/>
           <strong>4. Stok &amp; Penyusutan:</strong> Atur stok barang dagang dan % penyusutan alat di menu Lainnya.<br/>
-          <strong>5. Scan Nota &amp; Sera AI:</strong> Gunakan tombol melayang di kanan bawah kapan saja.
+          <strong>5. Scan Nota &amp; Sera AI:</strong> Gunakan kamera scan nota atau tanya Sera AI di kanan bawah kapan saja.
         </div>
         <button class="btn btn-primary btn-block" onclick="Kasera.closeModal('guideModal')">Siap Dicoba!</button>
       </div>
@@ -477,27 +782,30 @@
       </div>
     </div>
 
-    <!-- MODAL: UPGRADE KASERA PRO -->
+    <!-- MODAL: UPGRADE KASERA PRO (TRIAL 7 HARI) -->
     <div id="proModal" class="modal-backdrop hidden" onclick="if(event.target===this) Kasera.closeModal('proModal')">
       <div class="modal-sheet">
         <div class="sheet-handle"></div>
         <div style="text-align:center; padding: 6px 0 12px;">
-          <span class="badge-pro" style="font-size:12px; padding:4px 12px;">KASERA PRO • Rp 25.000 / bulan</span>
+          <span class="badge-pro" style="font-size:12px; padding:4px 12px;">KASERA PRO • Trial 7 Hari Gratis</span>
           <h3 style="font-size: 18px; font-weight: 800; margin-top: 10px;">Bantu Usaha Makin Rapi &amp; Bankable</h3>
           <p id="proFeatureDesc" style="font-size: 12.5px; color: var(--slate-500); margin-top: 6px; line-height: 1.5;"></p>
         </div>
 
         <div class="card" style="margin-bottom: 14px; font-size: 12.5px; line-height: 1.85;">
-          • <strong>Scan Nota AI:</strong> Jepret nota grosir, otomatis kecatet.<br />
+          • <strong>Kamera Scan Nota AI:</strong> Jepret nota grosir, otomatis terbaca.<br />
           • <strong>Laporan Laba Rugi &amp; Ekspor PDF/Excel:</strong> Siap syarat KUR bank.<br />
           • <strong>Ingatkan Pelanggan via WA:</strong> Kirim pengingat tagihan 1 klik.<br />
           • <strong>Akun Kasir Anti-Curang:</strong> Karyawan tak bisa hapus catatan.
         </div>
 
-        <button class="btn btn-yellow btn-block" onclick="Kasera.activateProDemo()">
-          Aktifkan Mode Demo Pro (Gratis)
+        <button class="btn btn-yellow btn-block" onclick="Kasera.activateProTrial()">
+          Mulai Trial 7 Hari Gratis
         </button>
-        <button class="btn btn-outline btn-block" style="margin-top: 9px;" onclick="Kasera.closeModal('proModal')">
+        <p style="text-align:center; font-size:11px; color:var(--slate-500); margin-top:8px;">
+          Setelah 7 hari, Rp 25.000/bulan atau otomatis kembali ke Paket Gratis.
+        </p>
+        <button class="btn btn-outline btn-block" style="margin-top: 8px;" onclick="Kasera.closeModal('proModal')">
           Nanti Saja
         </button>
       </div>

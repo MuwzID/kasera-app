@@ -41,7 +41,8 @@ Kasera.ICONS = {
   menu: `<line x1="4.5" y1="7" x2="19.5" y2="7" stroke="#1261C9" stroke-width="2.6"/><line x1="4.5" y1="12" x2="15" y2="12" stroke="#F8BA1A" stroke-width="2.6"/><line x1="4.5" y1="17" x2="19.5" y2="17" stroke="#1261C9" stroke-width="2.6"/>`,
   plus: `<path d="M12 5v14M5 12h14" stroke="#1261C9" stroke-width="2.6"/>`,
   user: `<circle cx="12" cy="8.2" r="3.6" fill="#FFE599" stroke="#1261C9"/><path d="M5 19.5a7 7 0 0 1 14 0" stroke="#1261C9"/>`,
-  email: `<path d="M4.2 7.2L12 12.6l7.8-5.4" fill="#FFE599" stroke="#1261C9"/><rect x="3.5" y="5.5" width="17" height="13" rx="3" stroke="#1261C9"/>`
+  email: `<path d="M4.2 7.2L12 12.6l7.8-5.4" fill="#FFE599" stroke="#1261C9"/><rect x="3.5" y="5.5" width="17" height="13" rx="3" stroke="#1261C9"/>`,
+  pengaturan: `<circle cx="12" cy="12" r="3" fill="#F8BA1A" stroke="#1261C9"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="#1261C9"/>`,
 };
 
 Kasera.icon = function (name, size = 20, boxed = false) {
@@ -119,6 +120,13 @@ Kasera.getInitials = function (name) {
   const words = String(name || 'KS').trim().split(/\s+/);
   if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
   return words[0].slice(0, 2).toUpperCase();
+};
+
+Kasera.renderAvatarContent = function (avatarUrl, fallbackName) {
+  if (avatarUrl) {
+    return `<img src="${avatarUrl}" alt="Foto Profil" />`;
+  }
+  return Kasera.escapeHtml(Kasera.getInitials(fallbackName));
 };
 
 Kasera.getCategoryIconName = function (cat) {

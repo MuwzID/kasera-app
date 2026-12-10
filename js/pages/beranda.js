@@ -1,13 +1,15 @@
 /* =========================================================
-   HALAMAN: BERANDA (v4.1 — INTER + IKON DUOTONE KASERA)
+   HALAMAN: BERANDA (v4.3 — FOTO PP, NOTIF & PENGATURAN)
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
 Kasera.pages = Kasera.pages || {};
 
 Kasera.pages.renderBeranda = function () {
-  const { profile, isPro, isKasirMode, monthlyHistory, inventory } = Kasera.state.data;
+  const { profile, isKasirMode, monthlyHistory, inventory } = Kasera.state.data;
   const sum = Kasera.getSummary();
+  const proActive = typeof Kasera.isProActive === 'function' ? Kasera.isProActive() : !!Kasera.state.data.isPro;
+  const daysLeft = typeof Kasera.getTrialDaysLeft === 'function' ? Kasera.getTrialDaysLeft() : 7;
 
   const ownerLabel = isKasirMode ? 'Kasir Rina' : profile.ownerName;
   const chartData = [
@@ -16,24 +18,35 @@ Kasera.pages.renderBeranda = function () {
   ];
   const maxAbs = Math.max(...chartData.map((d) => Math.abs(d.net)), 1000000);
 
+  const avatarHtml = typeof Kasera.renderAvatarContent === 'function'
+    ? Kasera.renderAvatarContent(isKasirMode ? '' : profile.avatar, ownerLabel)
+    : Kasera.escapeHtml(Kasera.getInitials(ownerLabel));
+
   return `
-    <!-- Top Header: Avatar + Salam + Lonceng Notifikasi -->
+    <!-- Top Header: Avatar PP + Salam + Notifikasi & Pengaturan -->
     <div class="v4-top-bar">
       <div class="v4-profile-left">
-        <div class="v4-avatar">${Kasera.getInitials(ownerLabel)}</div>
+        <button type="button" class="v4-avatar" title="Edit Profil & Foto" onclick="Kasera.openProfileModal()">
+          ${avatarHtml}
+        </button>
         <div style="min-width:0;">
           <div class="v4-greet-title">${Kasera.getGreeting()}, ${Kasera.escapeHtml(ownerLabel)}</div>
           <div class="v4-greet-sub">
-            <span>${Kasera.escapeHtml(profile.businessName)} • Des 2026</span>
-            ${isPro ? '<span class="badge-pro">PRO</span>' : ''}
+            <span>${Kasera.escapeHtml(profile.businessName)} • @${Kasera.escapeHtml(profile.username || 'kasera')}</span>
+            ${proActive ? `<span class="badge-pro">PRO ${daysLeft}H</span>` : ''}
           </div>
         </div>
       </div>
 
-      <button class="v4-circle-btn" title="Notifikasi & Pengingat" onclick="Kasera.openNotifModal()">
-        ${Kasera.icon('bel', 21)}
-        ${sum.notifCount > 0 ? `<span class="v4-bell-dot">${sum.notifCount}</span>` : ''}
-      </button>
+      <div class="v4-header-actions">
+        <button class="v4-circle-btn" title="Notifikasi & Pengingat" onclick="Kasera.openNotifModal()">
+          ${Kasera.icon('bel', 20)}
+          ${sum.notifCount > 0 ? `<span class="v4-bell-dot">${sum.notifCount}</span>` : ''}
+        </button>
+        <button class="v4-circle-btn" title="Pengaturan" onclick="Kasera.switchTab('pengaturan')">
+          ${Kasera.icon('pengaturan', 20)}
+        </button>
+      </div>
     </div>
 
     ${isKasirMode ? `

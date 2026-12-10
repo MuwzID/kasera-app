@@ -1,28 +1,206 @@
 /* =========================================================
-   KASERA v4.1 — CONTROLLER UTAMA & SERA AI HANDLERS
+   KASERA v4.3 — CONTROLLER UTAMA, KAMERA SCAN, PROFIL & SOUND
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
 
+Kasera.ONBOARDING_KEY = 'kasera_v4_onboarded';
+Kasera._obSlide = 0;
+Kasera._scanStream = null;
+Kasera._tempAvatar = null;
+Kasera._audioCtx = null;
+
 Kasera.init = function () {
   Kasera.loadState();
-  Kasera.setAuthMode('masuk');
+  Kasera.initSoundEngine();
+  Kasera.bindOnboardingSwipe();
+
+  const doneOb = localStorage.getItem(Kasera.ONBOARDING_KEY) === '1';
+  Kasera.setAuthMode(doneOb ? 'masuk' : 'daftar');
+  Kasera.updatePlanChip();
+
+  Kasera.showPreAuthScreen('splashScreen');
+  setTimeout(() => {
+    Kasera.showPreAuthScreen(doneOb ? 'loginScreen' : 'onboardingScreen');
+  }, 1250);
 };
 
-/* ----- AUTENTIKASI (MASUK / DAFTAR) ----- */
+/* ----- SUARA KETUKAN UI (WEB AUDIO API — OFFLINE & RINGAN) ----- */
+Kasera.initSoundEngine = function () {
+  if (Kasera._soundBound) return;
+  Kasera._soundBound = true;
+
+  document.addEventListener('pointerdown', (e) => {
+    const target = e.target.closest('button, .v4-stat-card, .hero-kas-card, .plan-card, .switch');
+    if (!target) return;
+    Kasera.playSound('tap');
+  }, { passive: true });
+};
+
+Kasera.playSound = function (kind = 'tap') {
+  if (!Kasera.state.data || Kasera.state.data.soundEnabled === false) return;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+
+  try {
+    if (!Kasera._audioCtx) Kasera._audioCtx = new AudioCtx();
+    const ctx = Kasera._audioCtx;
+    if (ctx.state === 'suspended') ctx.resume();
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (kind === 'success') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+      gain.gain.setValueAtTime(0.055, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    } else if (kind === 'shutter') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(900, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.start(now);
+      osc.stop(now + 0.065);
+    } else {
+      // Ketukan halus seperti tombol aplikasi mobile
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(240, now + 0.028);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+      osc.start(now);
+      osc.stop(now + 0.032);
+    }
+  } catch (err) {
+    // Abaikan jika perangkat memblokir audio otomatis
+  }
+};
+
+Kasera.toggleSound = function (checked) {
+  Kasera.state.data.soundEnabled = checked;
+  Kasera.saveState();
+  if (checked) Kasera.playSound('success');
+  Kasera.showToast(checked ? 'Suara ketukan UI aktif.' : 'Suara ketukan dimatikan.');
+};
+
+/* ----- ALUR PRE-AUTH (SPLASH -> ONBOARDING -> PAKET -> BUAT AKUN/MASUK) ----- */
+Kasera.showPreAuthScreen = function (screenId) {
+  ['splashScreen', 'onboardingScreen', 'planScreen', 'loginScreen'].forEach((id) => {
+    document.getElementById(id)?.classList.toggle('hidden', id !== screenId);
+  });
+  document.getElementById('mainApp')?.classList.add('hidden');
+  if (screenId === 'loginScreen') Kasera.updatePlanChip();
+};
+
+Kasera.goOnboardingSlide = function (idx) {
+  Kasera._obSlide = Math.max(0, Math.min(2, idx));
+  document.querySelectorAll('#onboardingScreen .ob-slide').forEach((el) => {
+    el.classList.toggle('active', Number(el.dataset.slide) === Kasera._obSlide);
+  });
+  document.querySelectorAll('#onboardingScreen .ob-dot').forEach((el) => {
+    el.classList.toggle('active', Number(el.dataset.dot) === Kasera._obSlide);
+  });
+  const btn = document.getElementById('obNextBtn');
+  if (btn) btn.textContent = Kasera._obSlide === 2 ? 'Mulai Gratis' : 'Lanjut';
+};
+
+Kasera.nextOnboarding = function () {
+  if (Kasera._obSlide < 2) {
+    Kasera.goOnboardingSlide(Kasera._obSlide + 1);
+  } else {
+    localStorage.setItem(Kasera.ONBOARDING_KEY, '1');
+    Kasera.showPreAuthScreen('planScreen');
+  }
+};
+
+Kasera.skipOnboarding = function () {
+  localStorage.setItem(Kasera.ONBOARDING_KEY, '1');
+  Kasera.showPreAuthScreen('planScreen');
+};
+
+Kasera.replayOnboarding = function () {
+  Kasera.goOnboardingSlide(0);
+  Kasera.showPreAuthScreen('onboardingScreen');
+};
+
+Kasera.bindOnboardingSwipe = function () {
+  const stage = document.getElementById('obStage');
+  if (!stage || stage.dataset.swipeBound) return;
+  stage.dataset.swipeBound = '1';
+
+  let startX = 0;
+  stage.addEventListener('touchstart', (e) => {
+    startX = e.changedTouches[0].clientX;
+  }, { passive: true });
+
+  stage.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].clientX - startX;
+    if (Math.abs(diff) < 42) return;
+    if (diff < 0 && Kasera._obSlide < 2) Kasera.goOnboardingSlide(Kasera._obSlide + 1);
+    if (diff > 0 && Kasera._obSlide > 0) Kasera.goOnboardingSlide(Kasera._obSlide - 1);
+  }, { passive: true });
+};
+
+Kasera.selectPlan = function (planType) {
+  const isPro = planType === 'pro';
+  Kasera.state.data.isPro = isPro;
+  Kasera.state.data.proTrialEndsAt = isPro ? Date.now() + 7 * 24 * 60 * 60 * 1000 : null;
+  Kasera.saveState();
+  Kasera.setAuthMode('daftar');
+  Kasera.showPreAuthScreen('loginScreen');
+  Kasera.showToast(isPro ? 'Trial Kasera Pro 7 Hari dipilih.' : 'Paket Kasera Gratis dipilih.');
+};
+
+Kasera.openLoginDirectly = function () {
+  Kasera.setAuthMode('masuk');
+  Kasera.showPreAuthScreen('loginScreen');
+};
+
+Kasera.updatePlanChip = function () {
+  const chip = document.getElementById('selectedPlanChip');
+  if (!chip || !Kasera.state.data) return;
+  const days = Kasera.getTrialDaysLeft();
+  chip.textContent = Kasera.isProActive() ? `Paket: Pro Trial (${days}h) ▾` : 'Paket: Gratis ▾';
+};
+
+/* ----- AUTENTIKASI (BUAT AKUN & MASUK) ----- */
+Kasera.normalizeUsername = function (raw, fallbackOwner) {
+  const cleaned = String(raw || '')
+    .trim()
+    .replace(/^@+/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9._]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  if (cleaned) return cleaned;
+  return String(fallbackOwner || 'kasera').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_umkm';
+};
+
 Kasera.setAuthMode = function (mode) {
   Kasera.state.authMode = mode;
   const isRegister = mode === 'daftar';
 
-  document.getElementById('tabLoginMasuk')?.classList.toggle('active', !isRegister);
   document.getElementById('tabLoginDaftar')?.classList.toggle('active', isRegister);
+  document.getElementById('tabLoginMasuk')?.classList.toggle('active', !isRegister);
   document.getElementById('registerFields')?.classList.toggle('hidden', !isRegister);
-  document.getElementById('forgotPassRow')?.classList.toggle('hidden', isRegister);
 
   const titleEl = document.getElementById('loginFormTitle');
   const btnEl = document.getElementById('loginSubmitBtn');
   if (titleEl) titleEl.textContent = isRegister ? 'Buat Akun Kasera' : 'Masuk ke Kasera';
-  if (btnEl) btnEl.textContent = isRegister ? 'Daftar Sekarang' : 'Masuk';
+  if (btnEl) btnEl.textContent = isRegister ? 'Buat Akun & Mulai' : 'Masuk';
+};
+
+Kasera.togglePasswordVis = function () {
+  const input = document.getElementById('loginPass');
+  if (!input) return;
+  input.type = input.type === 'password' ? 'text' : 'password';
 };
 
 Kasera.login = function (event) {
@@ -30,15 +208,25 @@ Kasera.login = function (event) {
 
   if (Kasera.state.authMode === 'daftar') {
     const owner = document.getElementById('regOwner')?.value.trim();
+    const rawUser = document.getElementById('regUsername')?.value.trim();
     const biz = document.getElementById('regBiz')?.value.trim();
     const email = document.getElementById('loginEmail')?.value.trim();
 
-    if (owner) Kasera.state.data.profile.ownerName = owner;
+    if (owner) {
+      Kasera.state.data.profile.ownerName = owner;
+      if (Kasera.state.data.staff[0]) Kasera.state.data.staff[0].name = owner;
+    }
+    if (rawUser || owner) {
+      Kasera.state.data.profile.username = Kasera.normalizeUsername(rawUser, owner || Kasera.state.data.profile.ownerName);
+    }
     if (biz) Kasera.state.data.profile.businessName = biz;
     if (email) Kasera.state.data.profile.email = email;
+
     Kasera.saveState();
-    Kasera.showToast('Akun usaha berhasil dibuat. Selamat datang di Kasera!');
+    Kasera.playSound('success');
+    Kasera.showToast(`Akun @${Kasera.state.data.profile.username} siap digunakan!`);
   } else {
+    Kasera.playSound('success');
     Kasera.showToast(`Selamat datang kembali, ${Kasera.state.data.profile.ownerName}!`);
   }
 
@@ -46,29 +234,130 @@ Kasera.login = function (event) {
 };
 
 Kasera.loginGoogle = function () {
-  Kasera.showToast('Masuk cepat dengan akun Google demo berhasil.');
+  Kasera.playSound('success');
+  Kasera.showToast(`Masuk sebagai @${Kasera.state.data.profile.username}.`);
+  Kasera.enterMainApp();
+};
+
+Kasera.quickDemoLogin = function () {
+  Kasera.playSound('success');
+  Kasera.showToast('Masuk langsung ke Kasera.');
   Kasera.enterMainApp();
 };
 
 Kasera.enterMainApp = function () {
   Kasera.state.isLoggedIn = true;
-  document.getElementById('loginScreen')?.classList.add('hidden');
+  localStorage.setItem(Kasera.ONBOARDING_KEY, '1');
+  ['splashScreen', 'onboardingScreen', 'planScreen', 'loginScreen'].forEach((id) => {
+    document.getElementById(id)?.classList.add('hidden');
+  });
   document.getElementById('mainApp')?.classList.remove('hidden');
   Kasera.switchTab('beranda');
 };
 
 Kasera.logout = function () {
   Kasera.state.isLoggedIn = false;
-  document.getElementById('mainApp')?.classList.add('hidden');
-  document.getElementById('loginScreen')?.classList.remove('hidden');
+  Kasera.setAuthMode('masuk');
+  Kasera.showPreAuthScreen('loginScreen');
   Kasera.showToast('Berhasil keluar dari akun.');
+};
+
+/* ----- EDIT PROFIL, RENAME, USERNAME & FOTO PP ----- */
+Kasera.openProfileModal = function () {
+  const { profile } = Kasera.state.data;
+  Kasera._tempAvatar = profile.avatar || '';
+
+  document.getElementById('editOwnerName').value = profile.ownerName || '';
+  document.getElementById('editUsername').value = profile.username || '';
+  document.getElementById('editBizName').value = profile.businessName || '';
+  document.getElementById('editBizType').value = profile.businessType || '';
+
+  Kasera.updateAvatarPreview();
+  Kasera.openModal('profileModal');
+};
+
+Kasera.updateAvatarPreview = function () {
+  const el = document.getElementById('profileAvatarPreview');
+  if (!el) return;
+  const owner = document.getElementById('editOwnerName')?.value || Kasera.state.data.profile.ownerName;
+  el.innerHTML = Kasera.renderAvatarContent(Kasera._tempAvatar, owner);
+};
+
+Kasera.handleAvatarSelect = function (event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      // Kompres & potong kotak 240x240 agar ringan di localStorage HP
+      const size = 240;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+      Kasera._tempAvatar = canvas.toDataURL('image/jpeg', 0.82);
+      Kasera.updateAvatarPreview();
+      Kasera.playSound('success');
+      Kasera.showToast('Foto profil dipilih. Klik Simpan Profil.');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+};
+
+Kasera.removeAvatar = function () {
+  Kasera._tempAvatar = '';
+  Kasera.updateAvatarPreview();
+  Kasera.showToast('Foto profil dihapus.');
+};
+
+Kasera.saveProfile = function (event) {
+  event.preventDefault();
+  const owner = document.getElementById('editOwnerName').value.trim();
+  const username = Kasera.normalizeUsername(document.getElementById('editUsername').value, owner);
+  const bizName = document.getElementById('editBizName').value.trim();
+  const bizType = document.getElementById('editBizType').value.trim();
+
+  if (!owner || !bizName) return Kasera.showToast('Nama pemilik dan nama usaha wajib diisi.');
+
+  const p = Kasera.state.data.profile;
+  p.ownerName = owner;
+  p.username = username;
+  p.businessName = bizName;
+  p.businessType = bizType || 'UMKM';
+  p.avatar = Kasera._tempAvatar || '';
+
+  if (Kasera.state.data.staff[0]) Kasera.state.data.staff[0].name = owner;
+
+  Kasera.addAuditLog(`Memperbarui profil usaha (@${username} — ${bizName})`);
+  Kasera.saveState();
+  Kasera.closeModal('profileModal');
+  Kasera.renderCurrentPage();
+  Kasera.playSound('success');
+  Kasera.showToast('Profil & foto berhasil diperbarui.');
 };
 
 /* ----- NAVIGASI & RENDER HALAMAN ----- */
 Kasera.switchTab = function (tab) {
+  const mainTabs = ['beranda', 'penjualan', 'pembelian', 'kasbank', 'lainnya'];
+  if (mainTabs.includes(Kasera.state.currentTab) && !mainTabs.includes(tab)) {
+    Kasera.state.prevTab = Kasera.state.currentTab;
+  }
+
   Kasera.state.currentTab = tab;
 
-  const navTab = tab === 'laporan' ? 'lainnya' : tab;
+  const navTab = tab === 'laporan'
+    ? 'lainnya'
+    : (tab === 'pengaturan' ? (Kasera.state.prevTab || 'beranda') : tab);
+
   document.querySelectorAll('.bottom-nav .nav-item').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === navTab);
   });
@@ -90,6 +379,10 @@ Kasera.switchTab = function (tab) {
   }
 };
 
+Kasera.goBackFromSettings = function () {
+  Kasera.switchTab(Kasera.state.prevTab || 'beranda');
+};
+
 Kasera.renderCurrentPage = function () {
   const container = document.getElementById('pageContainer');
   if (!container) return;
@@ -100,7 +393,8 @@ Kasera.renderCurrentPage = function () {
     pembelian: Kasera.pages.renderPembelian,
     kasbank: Kasera.pages.renderKasBank,
     laporan: Kasera.pages.renderLaporan,
-    lainnya: Kasera.pages.renderLainnya
+    lainnya: Kasera.pages.renderLainnya,
+    pengaturan: Kasera.pages.renderPengaturan
   };
 
   const renderFn = map[Kasera.state.currentTab] || Kasera.pages.renderBeranda;
@@ -109,13 +403,9 @@ Kasera.renderCurrentPage = function () {
 
 Kasera.handleContextualFab = function () {
   const tab = Kasera.state.currentTab;
-  if (tab === 'penjualan') {
-    Kasera.openInvoiceModal('penjualan');
-  } else if (tab === 'pembelian') {
-    Kasera.openInvoiceModal('pembelian');
-  } else {
-    Kasera.openTxModal('masuk');
-  }
+  if (tab === 'penjualan') Kasera.openInvoiceModal('penjualan');
+  else if (tab === 'pembelian') Kasera.openInvoiceModal('pembelian');
+  else Kasera.openTxModal('masuk');
 };
 
 /* ----- MODAL HELPERS ----- */
@@ -125,6 +415,149 @@ Kasera.openModal = function (id) {
 
 Kasera.closeModal = function (id) {
   document.getElementById(id)?.classList.add('hidden');
+};
+
+/* ----- KAMERA SCAN NOTA / STRUK AI ----- */
+Kasera.triggerScanNota = function () {
+  if (!Kasera.isProActive()) {
+    return Kasera.openProModal('Kamera Scan Nota AI');
+  }
+  Kasera.openScanModal();
+};
+
+Kasera.openScanModal = function () {
+  const video = document.getElementById('scanVideo');
+  const preview = document.getElementById('scanPreviewImg');
+  const overlay = document.getElementById('scanOverlay');
+  const fallback = document.getElementById('scanFallbackMsg');
+  const status = document.getElementById('scanStatusText');
+  const snapBtn = document.getElementById('btnSnapScan');
+
+  if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+  if (video) video.classList.remove('hidden');
+  if (overlay) overlay.classList.remove('hidden');
+  if (fallback) fallback.classList.add('hidden');
+  if (snapBtn) snapBtn.disabled = false;
+  if (status) status.textContent = 'Mengaktifkan kamera belakang...';
+
+  Kasera.openModal('scanModal');
+  Kasera.startScanCamera();
+};
+
+Kasera.startScanCamera = async function () {
+  const video = document.getElementById('scanVideo');
+  const fallback = document.getElementById('scanFallbackMsg');
+  const status = document.getElementById('scanStatusText');
+  const snapBtn = document.getElementById('btnSnapScan');
+
+  Kasera.stopScanCamera();
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (fallback) fallback.classList.remove('hidden');
+    if (snapBtn) snapBtn.disabled = true;
+    if (status) status.textContent = 'Browser tidak mendukung kamera langsung. Klik Ambil / Pilih Foto.';
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false
+    });
+    Kasera._scanStream = stream;
+    if (video) {
+      video.srcObject = stream;
+      await video.play();
+    }
+    if (status) status.textContent = 'Arahkan kamera ke nota/struk belanja, lalu klik Jepret Nota.';
+  } catch (err) {
+    if (fallback) fallback.classList.remove('hidden');
+    if (snapBtn) snapBtn.disabled = true;
+    if (status) status.textContent = 'Izin kamera belum aktif. Gunakan tombol Ambil / Pilih Foto.';
+  }
+};
+
+Kasera.stopScanCamera = function () {
+  if (Kasera._scanStream) {
+    Kasera._scanStream.getTracks().forEach((t) => t.stop());
+    Kasera._scanStream = null;
+  }
+  const video = document.getElementById('scanVideo');
+  if (video) video.srcObject = null;
+};
+
+Kasera.closeScanModal = function () {
+  Kasera.stopScanCamera();
+  Kasera.closeModal('scanModal');
+};
+
+Kasera.captureScanPhoto = function () {
+  const video = document.getElementById('scanVideo');
+  const canvas = document.getElementById('scanCanvas');
+  const preview = document.getElementById('scanPreviewImg');
+  if (!video || !canvas || !video.videoWidth) {
+    return Kasera.showToast('Kamera belum siap. Gunakan tombol Ambil / Pilih Foto.');
+  }
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  const imgUrl = canvas.toDataURL('image/jpeg', 0.85);
+  Kasera.playSound('shutter');
+  Kasera.stopScanCamera();
+
+  video.classList.add('hidden');
+  if (preview) {
+    preview.src = imgUrl;
+    preview.classList.remove('hidden');
+  }
+  Kasera.processScannedReceipt('Foto Kamera Nota');
+};
+
+Kasera.handleScanFile = function (event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    Kasera.stopScanCamera();
+    const video = document.getElementById('scanVideo');
+    const preview = document.getElementById('scanPreviewImg');
+    const fallback = document.getElementById('scanFallbackMsg');
+    if (video) video.classList.add('hidden');
+    if (fallback) fallback.classList.add('hidden');
+    if (preview) {
+      preview.src = e.target.result;
+      preview.classList.remove('hidden');
+    }
+    Kasera.playSound('shutter');
+    Kasera.processScannedReceipt(file.name || 'Struk Belanja');
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+};
+
+Kasera.processScannedReceipt = function (sourceName) {
+  const status = document.getElementById('scanStatusText');
+  if (status) status.textContent = 'Sera AI sedang membaca nominal & item dari nota...';
+
+  const samples = [
+    { amount: 185000, note: 'Scan Nota: Belanja minyak & gula grosir', cat: 'Belanja Stok' },
+    { amount: 325000, note: 'Scan Nota: Restok beras & kebutuhan toko', cat: 'Belanja Stok' },
+    { amount: 75000, note: 'Scan Nota: Plastik kemasan & operasional', cat: 'Operasional Toko' }
+  ];
+  const pick = samples[Math.floor(Math.random() * samples.length)];
+
+  setTimeout(() => {
+    Kasera.closeScanModal();
+    Kasera.openTxModal('keluar');
+    document.getElementById('txAmount').value = pick.amount;
+    document.getElementById('txNote').value = pick.note;
+    Kasera.selectTxCategory(pick.cat);
+    Kasera.playSound('success');
+    Kasera.showToast(`Nota (${sourceName}) terbaca Sera AI. Cek nominal lalu Simpan.`);
+  }, 950);
 };
 
 /* ----- TRANSAKSI KAS & BANK ----- */
@@ -183,6 +616,7 @@ Kasera.submitTransaction = function (event) {
   Kasera.saveState();
   Kasera.closeModal('txModal');
   Kasera.renderCurrentPage();
+  Kasera.playSound('success');
   Kasera.showToast('Transaksi berhasil disimpan ke Kas & Bank.');
 };
 
@@ -273,6 +707,7 @@ Kasera.submitInvoice = function (event) {
   Kasera.saveState();
   Kasera.closeModal('invoiceModal');
   Kasera.renderCurrentPage();
+  Kasera.playSound('success');
   Kasera.showToast(`${inv.code} berhasil disimpan.`);
 };
 
@@ -294,13 +729,14 @@ Kasera.markInvoicePaid = function (id) {
   Kasera.addAuditLog(`Melunasi ${inv.code} (${inv.partner}) sebesar ${Kasera.formatRp(inv.amount)}`);
   Kasera.saveState();
   Kasera.renderCurrentPage();
+  Kasera.playSound('success');
   Kasera.showToast(`${inv.code} ditandai Lunas dan otomatis masuk Kas.`);
 };
 
 Kasera.remindInvoiceWa = function (id) {
   const inv = Kasera.state.data.invoices.find((i) => i.id === id);
   if (!inv) return;
-  if (!Kasera.state.data.isPro) {
+  if (!Kasera.isProActive()) {
     return Kasera.openProModal('Kirim Pengingat Tagihan via WhatsApp');
   }
   const text = encodeURIComponent(
@@ -383,21 +819,11 @@ Kasera.recordPendingBank = function (id) {
   Kasera.saveState();
   Kasera.renderReviewBankBody();
   Kasera.renderCurrentPage();
+  Kasera.playSound('success');
   Kasera.showToast('Mutasi rekening berhasil dicatat ke Kas & Bank.');
 };
 
-/* ----- SCAN NOTA AI, EDUKASI & SERA AI ----- */
-Kasera.triggerScanNota = function () {
-  if (!Kasera.state.data.isPro) {
-    return Kasera.openProModal('Scan Nota AI Otomatis');
-  }
-  Kasera.openTxModal('keluar');
-  document.getElementById('txAmount').value = 325000;
-  document.getElementById('txNote').value = 'Hasil Scan Nota: Belanja grosir sembako';
-  Kasera.selectTxCategory('Belanja Stok');
-  Kasera.showToast('Nota berhasil dipindai Sera AI. Silakan cek nominal lalu Simpan.');
-};
-
+/* ----- EDUKASI & SERA AI ----- */
 Kasera.openEduModal = function (id) {
   const art = Kasera.EDU_ARTICLES.find((a) => a.id === id);
   if (!art) return;
@@ -461,10 +887,11 @@ Kasera.askAi = function (question) {
     Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
     Kasera.state.aiMessages.push({ sender: 'bot', text: reply });
     Kasera.renderAiChatBox();
+    Kasera.playSound('success');
   }, 450);
 };
 
-/* ----- LAPORAN, PRO DEMO & PENGATURAN ----- */
+/* ----- LAPORAN, TRIAL 7 HARI & PENGATURAN ----- */
 Kasera.setReportTab = function (tab) {
   Kasera.state.reportTab = tab;
   Kasera.renderCurrentPage();
@@ -473,25 +900,32 @@ Kasera.setReportTab = function (tab) {
 Kasera.openProModal = function (featureName) {
   const desc = document.getElementById('proFeatureDesc');
   if (desc) {
-    desc.textContent = `Fitur "${featureName}" termasuk paket Kasera Pro. Aktifkan Mode Demo gratis untuk langsung mencobanya sekarang.`;
+    desc.textContent = `Fitur "${featureName}" termasuk paket Kasera Pro. Aktifkan Trial 7 Hari gratis untuk langsung menggunakannya sekarang.`;
   }
   Kasera.openModal('proModal');
 };
 
-Kasera.activateProDemo = function () {
+Kasera.activateProTrial = function () {
   Kasera.state.data.isPro = true;
-  Kasera.addAuditLog('Mengaktifkan Mode Demo Kasera Pro');
+  Kasera.state.data.proTrialEndsAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+  Kasera.addAuditLog('Mengaktifkan Trial Kasera Pro selama 7 hari');
   Kasera.saveState();
   Kasera.closeModal('proModal');
   Kasera.renderCurrentPage();
-  Kasera.showToast('Kasera Pro Demo aktif! Semua fitur terbuka.');
+  Kasera.playSound('success');
+  Kasera.showToast('Trial Kasera Pro 7 Hari aktif! Semua fitur terbuka.');
 };
 
-Kasera.toggleProMode = function (checked) {
+Kasera.toggleProTrial = function (checked) {
   Kasera.state.data.isPro = checked;
+  Kasera.state.data.proTrialEndsAt = checked
+    ? (Kasera.state.data.proTrialEndsAt && Kasera.state.data.proTrialEndsAt > Date.now()
+        ? Kasera.state.data.proTrialEndsAt
+        : Date.now() + 7 * 24 * 60 * 60 * 1000)
+    : null;
   Kasera.saveState();
   Kasera.renderCurrentPage();
-  Kasera.showToast(checked ? 'Mode Pro Demo diaktifkan.' : 'Kembali ke Paket Gratis.');
+  Kasera.showToast(checked ? 'Trial Kasera Pro 7 Hari aktif.' : 'Kembali ke Paket Gratis.');
 };
 
 Kasera.toggleKasirMode = function (checked) {
@@ -523,6 +957,7 @@ Kasera.submitStaff = function (event) {
   Kasera.saveState();
   Kasera.closeModal('staffModal');
   Kasera.renderCurrentPage();
+  Kasera.playSound('success');
   Kasera.showToast(`${name} berhasil ditambahkan.`);
 };
 
@@ -542,16 +977,17 @@ Kasera.payStaffSalary = function (id) {
   Kasera.addAuditLog(`Mencatat pembayaran gaji ${stf.name} (${Kasera.formatRp(stf.salary)})`);
   Kasera.saveState();
   Kasera.renderCurrentPage();
+  Kasera.playSound('success');
   Kasera.showToast(`Gaji ${stf.name} berhasil dicatat ke Kas.`);
 };
 
 Kasera.handleExportPDF = function () {
-  if (!Kasera.state.data.isPro) return Kasera.openProModal('Ekspor Laporan PDF Siap KUR');
+  if (!Kasera.isProActive()) return Kasera.openProModal('Ekspor Laporan PDF Siap KUR');
   window.print();
 };
 
 Kasera.handleExportCSV = function () {
-  if (!Kasera.state.data.isPro) return Kasera.openProModal('Ekspor Laporan Excel (CSV)');
+  if (!Kasera.isProActive()) return Kasera.openProModal('Ekspor Laporan Excel (CSV)');
 
   const rows = [['Tanggal', 'Jenis', 'Kategori', 'Dompet', 'Nominal', 'Catatan']];
   Kasera.state.data.transactions.forEach((t) => {
@@ -569,13 +1005,15 @@ Kasera.handleExportCSV = function () {
   a.download = 'Laporan_Kasera_Des2026.csv';
   a.click();
   URL.revokeObjectURL(url);
+  Kasera.playSound('success');
   Kasera.showToast('File Excel (CSV) berhasil diunduh.');
 };
 
 Kasera.handleResetDemo = function () {
+  localStorage.removeItem(Kasera.ONBOARDING_KEY);
   Kasera.resetState();
   Kasera.renderCurrentPage();
-  Kasera.showToast('Data demo berhasil dikembalikan ke awal.');
+  Kasera.showToast('Data berhasil diatur ulang ke awal.');
 };
 
 Kasera.showToast = function (msg) {

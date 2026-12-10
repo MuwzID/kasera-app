@@ -35,6 +35,40 @@ Kasera.loadState = function () {
   } catch (err) {
     Kasera.state.data = Kasera.getInitialData();
   }
+
+  // Migrasi aman agar data lama di HP tidak error
+  const d = Kasera.state.data;
+  d.profile = d.profile || {};
+  if (!d.profile.username) {
+    d.profile.username = (d.profile.ownerName || 'pengguna').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_umkm';
+  }
+  if (typeof d.profile.avatar !== 'string') d.profile.avatar = '';
+  if (typeof d.soundEnabled !== 'boolean') d.soundEnabled = true;
+
+  if (d.isPro && !d.proTrialEndsAt) {
+    d.proTrialEndsAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+  }
+  if (d.proTrialEndsAt && Date.now() > d.proTrialEndsAt) {
+    d.isPro = false;
+  }
+};
+
+Kasera.getTrialDaysLeft = function () {
+  const ends = Kasera.state.data?.proTrialEndsAt;
+  if (!ends) return 0;
+  const diff = ends - Date.now();
+  return diff > 0 ? Math.ceil(diff / (24 * 60 * 60 * 1000)) : 0;
+};
+
+Kasera.isProActive = function () {
+  const d = Kasera.state.data;
+  if (!d || !d.isPro) return false;
+  if (d.proTrialEndsAt && Date.now() > d.proTrialEndsAt) {
+    d.isPro = false;
+    Kasera.saveState();
+    return false;
+  }
+  return true;
 };
 
 Kasera.saveState = function () {

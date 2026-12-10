@@ -31,10 +31,15 @@ Kasera.pages.renderKasBank = function () {
     <!-- Header -->
     <div class="v4-top-bar">
       <h1 class="v4-page-title">Kas &amp; Bank</h1>
-      <button class="v4-circle-btn" title="Notifikasi" onclick="Kasera.openNotifModal()">
-        ${Kasera.icon('bel', 20)}
-        ${sum.notifCount > 0 ? `<span class="v4-bell-dot">${sum.notifCount}</span>` : ''}
-      </button>
+      <div class="v4-header-actions">
+        <button class="v4-circle-btn" title="Notifikasi & Pengingat" onclick="Kasera.openNotifModal()">
+          ${Kasera.icon('bel', 20)}
+          ${sum.notifCount > 0 ? `<span class="v4-bell-dot">${sum.notifCount}</span>` : ''}
+        </button>
+        <button class="v4-circle-btn" title="Pengaturan" onclick="Kasera.switchTab('pengaturan')">
+          ${Kasera.icon('pengaturan', 20)}
+        </button>
+      </div>
     </div>
 
     <!-- Posisi 2 Akun Kas -->

@@ -14,7 +14,7 @@ Kasera.pages.renderLaporan = function () {
   const headerHtml = `
     <div class="v4-top-bar">
       <div style="display:flex; align-items:center; gap:10px;">
-        <button class="v4-circle-btn" style="width:36px; height:36px;" onclick="Kasera.switchTab('lainnya')" title="Kembali">
+        <button class="v4-circle-btn" style="width:36px; height:36px;" Kasera.goBackFromSettings() title="Kembali">
           ${Kasera.icon('kembali', 18)}
         </button>
         <h1 class="v4-page-title" style="font-size:21px;">Laporan Keuangan</h1>
@@ -34,7 +34,7 @@ Kasera.pages.renderLaporan = function () {
         <p style="font-size: 13px; color: var(--slate-500); line-height: 1.5; margin-bottom: 16px;">
           Saat Mode Kasir aktif, karyawan tidak dapat melihat total laba bersih, rincian penyusutan alat, atau mengekspor laporan.
         </p>
-        <button class="btn btn-outline btn-sm" onclick="Kasera.switchTab('lainnya')">
+        <button class="btn btn-outline btn-sm" Kasera.switchTab('pengaturan')">
           Kembali ke Lainnya
         </button>
       </div>
@@ -101,7 +101,7 @@ Kasera.pages.renderLaporan = function () {
             Aktifkan <strong>Kasera Pro</strong> untuk mengunduh laporan Laba Rugi resmi (PDF &amp; Excel) siap lampirkan ke bank.
           </p>
           <button class="btn btn-yellow btn-sm btn-block" onclick="Kasera.openProModal('Ekspor Laporan Laba Rugi PDF/Excel')">
-            Coba Mode Demo Pro
+            Mulai Trial 7 Hari Gratis
           </button>
         </div>
       ` : ''}

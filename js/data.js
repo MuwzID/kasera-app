@@ -70,11 +70,15 @@ Kasera.getInitialData = function () {
   return {
     profile: {
       ownerName: 'Habib',
+      username: 'habib_barokah',
       businessName: 'Warung Sembako Barokah',
       businessType: 'UMKM Perdagangan',
-      email: 'demo@kasera.id'
+      email: 'usaha@kasera.id',
+      avatar: ''
     },
     isPro: false,
+    proTrialEndsAt: null,
+    soundEnabled: true,
     isKasirMode: false,
     openingBalance: {
       Tunai: 4250000,
