@@ -44,10 +44,10 @@ Kasera.pages.renderLainnya = function () {
         <div class="lainnya-tile-sub">Atur aset &amp; % penyusutan</div>
       </button>
 
-      <button class="lainnya-tile" onclick="Kasera.openReviewBankModal()">
-        ${Kasera.icon('cari', 22, true)}
-        <div class="lainnya-tile-title">Tinjau Mutasi</div>
-        <div class="lainnya-tile-sub">${sum.pendingBank.length > 0 ? `${sum.pendingBank.length} mutasi perlu dicek` : 'Semua mutasi cocok'}</div>
+      <button class="lainnya-tile" onclick="Kasera.triggerScanNota()">
+        ${Kasera.icon('scan', 22, true)}
+        <div class="lainnya-tile-title">Scan Nota AI</div>
+        <div class="lainnya-tile-sub">Foto struk belanja otomatis</div>
       </button>
     </div>
 
@@ -137,7 +137,7 @@ Kasera.pages.renderPengaturan = function () {
           ${Kasera.escapeHtml(profile.ownerName)} • <strong>@${Kasera.escapeHtml(profile.username || 'kasera')}</strong>
         </div>
         <div style="font-size:11px; color:var(--blue-600); font-weight:700; margin-top:3px;">
-          Ketuk untuk ubah nama, username &amp; foto profil ›
+          ${isKasirMode ? 'Edit profil terkunci (Mode Privasi Kasir)' : 'Ketuk untuk ubah nama, username & foto profil ›'}
         </div>
       </div>
     </button>
@@ -176,8 +176,19 @@ Kasera.pages.renderPengaturan = function () {
 
       <div class="setting-row">
         <div>
-          <div class="setting-title">Mode Kasir Anti-Curang</div>
-          <div class="setting-desc">Sembunyikan laba bersih &amp; kunci tombol hapus nota</div>
+          <div class="setting-title">Mode Privasi Kasir (Kunci PIN)</div>
+          <div class="setting-desc">
+            Sembunyikan saldo &amp; laba bersih, serta kunci hapus nota. Butuh PIN Pemilik untuk menonaktifkan.
+          </div>
+          ${!isKasirMode ? `
+            <button type="button" class="pin-inline-btn" onclick="Kasera.openPinModal('change')">
+              Atur PIN Pemilik (Bawaan: 1234)
+            </button>
+          ` : `
+            <div style="font-size:11px; color:#1261C9; font-weight:700; margin-top:4px;">
+              Aktif • Geser sakelar &amp; masukkan PIN untuk keluar
+            </div>
+          `}
         </div>
         <label class="switch">
           <input type="checkbox" ${isKasirMode ? 'checked' : ''} onchange="Kasera.toggleKasirMode(this.checked)">

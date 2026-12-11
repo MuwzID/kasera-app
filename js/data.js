@@ -232,24 +232,7 @@ Kasera.getInitialData = function () {
       { id: 'eq-2', name: 'Etalase Kaca Toko', value: 2400000, depreciationPct: 2 },
       { id: 'eq-3', name: 'Timbangan Digital', value: 650000, depreciationPct: 4 }
     ],
-    pendingBank: [
-      {
-        id: 'pb-1',
-        type: 'masuk',
-        amount: 215000,
-        date: '2026-12-10',
-        title: 'Settlement QRIS Pagi',
-        desc: 'Dana masuk ke rekening BCA belum masuk buku kas'
-      },
-      {
-        id: 'pb-2',
-        type: 'keluar',
-        amount: 15000,
-        date: '2026-12-10',
-        title: 'Biaya Admin Bulanan Bank',
-        desc: 'Potongan otomatis rekening usaha'
-      }
-    ],
+    pendingBank: [],
     monthlyHistory: [
       { month: 'Jul', net: 1850000 },
       { month: 'Agu', net: 2650000 },

@@ -2296,3 +2296,44 @@ body, button, input, select, textarea {
   gap: 8px;
   flex-shrink: 0;
 }
+
+/* =========================================================
+   MODAL PIN PEMILIK (MODE PRIVASI KASIR)
+   ========================================================= */
+
+.pin-input-field {
+  text-align: center !important;
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  letter-spacing: 12px !important;
+  padding: 14px 16px !important;
+}
+
+.pin-error-msg {
+  margin-top: 7px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #DC3545;
+}
+
+.pin-inline-btn {
+  margin-top: 6px;
+  background: #EEF5FF;
+  border: 1px solid #CFE3FA;
+  color: #1261C9;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* Hilangkan tombol Hapus pada daftar transaksi Kas & Bank */
+.tx-del {
+  display: none !important;
+}
+
+.tx-right {
+  justify-content: center;
+}

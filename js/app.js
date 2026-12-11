@@ -1,5 +1,5 @@
 /* =========================================================
-   KASERA v4.3 — CONTROLLER UTAMA, KAMERA SCAN, PROFIL & SOUND
+   KASERA v4.4 — CONTROLLER UTAMA, PIN PRIVASI KASIR & SOUND
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
@@ -9,6 +9,7 @@ Kasera._obSlide = 0;
 Kasera._scanStream = null;
 Kasera._tempAvatar = null;
 Kasera._audioCtx = null;
+Kasera._pinMode = 'unlock';
 
 Kasera.init = function () {
   Kasera.loadState();
@@ -70,7 +71,6 @@ Kasera.playSound = function (kind = 'tap') {
       osc.start(now);
       osc.stop(now + 0.065);
     } else {
-      // Ketukan halus seperti tombol aplikasi mobile
       osc.type = 'sine';
       osc.frequency.setValueAtTime(540, now);
       osc.frequency.exponentialRampToValueAtTime(240, now + 0.028);
@@ -256,6 +256,9 @@ Kasera.enterMainApp = function () {
 };
 
 Kasera.logout = function () {
+  if (Kasera.state.data.isKasirMode) {
+    return Kasera.showToast('Nonaktifkan Mode Privasi Kasir dengan PIN Pemilik terlebih dahulu.');
+  }
   Kasera.state.isLoggedIn = false;
   Kasera.setAuthMode('masuk');
   Kasera.showPreAuthScreen('loginScreen');
@@ -264,6 +267,9 @@ Kasera.logout = function () {
 
 /* ----- EDIT PROFIL, RENAME, USERNAME & FOTO PP ----- */
 Kasera.openProfileModal = function () {
+  if (Kasera.state.data.isKasirMode) {
+    return Kasera.showToast('Mode Privasi Kasir aktif: edit profil khusus pemilik.');
+  }
   const { profile } = Kasera.state.data;
   Kasera._tempAvatar = profile.avatar || '';
 
@@ -291,7 +297,6 @@ Kasera.handleAvatarSelect = function (event) {
   reader.onload = (e) => {
     const img = new Image();
     img.onload = () => {
-      // Kompres & potong kotak 240x240 agar ringan di localStorage HP
       const size = 240;
       const canvas = document.createElement('canvas');
       canvas.width = size;
@@ -343,6 +348,93 @@ Kasera.saveProfile = function (event) {
   Kasera.renderCurrentPage();
   Kasera.playSound('success');
   Kasera.showToast('Profil & foto berhasil diperbarui.');
+};
+
+/* ----- MODE PRIVASI KASIR & KUNCI PIN PEMILIK ----- */
+Kasera.toggleKasirMode = function (checked) {
+  if (checked) {
+    Kasera.state.data.isKasirMode = true;
+    Kasera.addAuditLog('Mengaktifkan Mode Privasi Kasir (Kunci PIN)');
+    Kasera.saveState();
+    Kasera.renderCurrentPage();
+    Kasera.playSound('success');
+    Kasera.showToast('Mode Privasi Kasir aktif. Saldo & tombol hapus terkunci.');
+  } else {
+    // Tetap biarkan toggle menyala sampai PIN Pemilik benar
+    Kasera.renderCurrentPage();
+    Kasera.openPinModal('unlock');
+  }
+};
+
+Kasera.openPinModal = function (mode) {
+  Kasera._pinMode = mode || 'unlock';
+  const titleEl = document.getElementById('pinModalTitle');
+  const descEl = document.getElementById('pinModalDesc');
+  const btnEl = document.getElementById('pinSubmitBtn');
+  const inputEl = document.getElementById('pinInput');
+  const errEl = document.getElementById('pinErrorMsg');
+
+  if (inputEl) inputEl.value = '';
+  if (errEl) errEl.classList.add('hidden');
+
+  if (Kasera._pinMode === 'change') {
+    if (titleEl) titleEl.textContent = 'Atur PIN Pemilik (4 Digit)';
+    if (descEl) descEl.textContent = 'Masukkan 4 angka PIN baru. PIN ini diperlukan untuk menonaktifkan Mode Privasi Kasir.';
+    if (btnEl) btnEl.textContent = 'Simpan PIN Baru';
+  } else {
+    if (titleEl) titleEl.textContent = 'Masukkan PIN Pemilik';
+    if (descEl) descEl.textContent = 'Verifikasi 4 digit PIN Pemilik untuk keluar dari Mode Privasi Kasir (PIN bawaan: 1234).';
+    if (btnEl) btnEl.textContent = 'Buka Mode Pemilik';
+  }
+
+  Kasera.openModal('pinModal');
+  setTimeout(() => inputEl?.focus(), 120);
+};
+
+Kasera.submitPinForm = function (event) {
+  event.preventDefault();
+  const inputEl = document.getElementById('pinInput');
+  const errEl = document.getElementById('pinErrorMsg');
+  const val = String(inputEl?.value || '').trim();
+
+  if (!/^\d{4}$/.test(val)) {
+    if (errEl) {
+      errEl.textContent = 'PIN harus terdiri dari tepat 4 angka.';
+      errEl.classList.remove('hidden');
+    }
+    return;
+  }
+
+  if (Kasera._pinMode === 'change') {
+    Kasera.state.data.ownerPin = val;
+    Kasera.addAuditLog('Memperbarui PIN Pemilik Mode Privasi Kasir');
+    Kasera.saveState();
+    Kasera.closeModal('pinModal');
+    Kasera.playSound('success');
+    Kasera.showToast('PIN Pemilik berhasil diperbarui.');
+    return;
+  }
+
+  const savedPin = String(Kasera.state.data.ownerPin || '1234');
+  if (val !== savedPin) {
+    if (errEl) {
+      errEl.textContent = 'PIN salah. Silakan coba lagi.';
+      errEl.classList.remove('hidden');
+    }
+    if (inputEl) {
+      inputEl.value = '';
+      inputEl.focus();
+    }
+    return;
+  }
+
+  Kasera.state.data.isKasirMode = false;
+  Kasera.addAuditLog('Menonaktifkan Mode Privasi Kasir (verifikasi PIN Pemilik)');
+  Kasera.saveState();
+  Kasera.closeModal('pinModal');
+  Kasera.renderCurrentPage();
+  Kasera.playSound('success');
+  Kasera.showToast('Verifikasi berhasil. Kembali ke Mode Pemilik.');
 };
 
 /* ----- NAVIGASI & RENDER HALAMAN ----- */
@@ -622,7 +714,7 @@ Kasera.submitTransaction = function (event) {
 
 Kasera.deleteTransaction = function (id) {
   if (Kasera.state.data.isKasirMode) {
-    return Kasera.showToast('Mode Kasir aktif: penghapusan catatan dikunci.');
+    return Kasera.showToast('Mode Privasi Kasir aktif: penghapusan catatan dikunci.');
   }
   const idx = Kasera.state.data.transactions.findIndex((t) => t.id === id);
   if (idx === -1) return;
@@ -763,7 +855,7 @@ Kasera.setInvoiceSearch = function (kind, val) {
   }
 };
 
-/* ----- STOK, PERALATAN & MUTASI BANK ----- */
+/* ----- STOK & PERALATAN ----- */
 Kasera.openStokModal = function (tab) {
   Kasera.state.stokTab = tab || 'dagang';
   Kasera.renderStokModalBody();
@@ -793,34 +885,6 @@ Kasera.updateDepreciation = function (id, pct) {
 Kasera.openNotifModal = function () {
   Kasera.renderNotifModalBody();
   Kasera.openModal('notifModal');
-};
-
-Kasera.openReviewBankModal = function () {
-  Kasera.renderReviewBankBody();
-  Kasera.openModal('reviewBankModal');
-};
-
-Kasera.recordPendingBank = function (id) {
-  const idx = Kasera.state.data.pendingBank.findIndex((p) => p.id === id);
-  if (idx === -1) return;
-  const item = Kasera.state.data.pendingBank.splice(idx, 1)[0];
-
-  Kasera.state.data.transactions.unshift({
-    id: 'tx-' + Date.now(),
-    type: item.type,
-    amount: item.amount,
-    category: item.type === 'masuk' ? 'Penjualan QRIS' : 'Operasional Toko',
-    wallet: 'QRIS',
-    date: item.date,
-    note: item.title
-  });
-
-  Kasera.addAuditLog(`Meninjau & mencatat mutasi bank: ${item.title}`);
-  Kasera.saveState();
-  Kasera.renderReviewBankBody();
-  Kasera.renderCurrentPage();
-  Kasera.playSound('success');
-  Kasera.showToast('Mutasi rekening berhasil dicatat ke Kas & Bank.');
 };
 
 /* ----- EDUKASI & SERA AI ----- */
@@ -928,14 +992,13 @@ Kasera.toggleProTrial = function (checked) {
   Kasera.showToast(checked ? 'Trial Kasera Pro 7 Hari aktif.' : 'Kembali ke Paket Gratis.');
 };
 
-Kasera.toggleKasirMode = function (checked) {
-  Kasera.state.data.isKasirMode = checked;
-  Kasera.saveState();
-  Kasera.renderCurrentPage();
-  Kasera.showToast(checked ? 'Mode Kasir Anti-Curang aktif.' : 'Kembali ke Mode Pemilik.');
+Kasera.openStaffModal = function () {
+  if (Kasera.state.data.isKasirMode) {
+    return Kasera.showToast('Mode Privasi Kasir aktif: kelola karyawan khusus pemilik.');
+  }
+  Kasera.openModal('staffModal');
 };
 
-Kasera.openStaffModal = () => Kasera.openModal('staffModal');
 Kasera.openGuideModal = () => Kasera.openModal('guideModal');
 Kasera.openPrivacyModal = () => Kasera.openModal('privacyModal');
 
@@ -950,7 +1013,7 @@ Kasera.submitStaff = function (event) {
     id: 'stf-' + Date.now(),
     name,
     role: role || 'Kasir Harian',
-    access: 'Catat Saja (Anti-Hapus)',
+    access: 'Akses Terbatas (Catat Saja)',
     salary
   });
   Kasera.addAuditLog(`Menambahkan pengguna ${name} (${role})`);
@@ -962,6 +1025,9 @@ Kasera.submitStaff = function (event) {
 };
 
 Kasera.payStaffSalary = function (id) {
+  if (Kasera.state.data.isKasirMode) {
+    return Kasera.showToast('Mode Privasi Kasir aktif: pencatatan gaji khusus pemilik.');
+  }
   const stf = Kasera.state.data.staff.find((s) => s.id === id);
   if (!stf || stf.salary <= 0) return;
 
@@ -1010,6 +1076,9 @@ Kasera.handleExportCSV = function () {
 };
 
 Kasera.handleResetDemo = function () {
+  if (Kasera.state.data.isKasirMode) {
+    return Kasera.showToast('Mode Privasi Kasir aktif: atur ulang data dikunci.');
+  }
   localStorage.removeItem(Kasera.ONBOARDING_KEY);
   Kasera.resetState();
   Kasera.renderCurrentPage();

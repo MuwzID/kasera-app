@@ -31,7 +31,7 @@
         <p class="splash-tagline">Kas rapi, usaha naik.</p>
         <div class="splash-loader"><span></span></div>
       </div>
-      <div class="preauth-version">Kasera v4.3</div>
+      <div class="preauth-version">Kasera v4.4</div>
     </section>
 
     <!-- LAYAR 00B: ONBOARDING 3 SLIDE -->
@@ -136,7 +136,7 @@
           Lanjut
         </button>
 
-        <div class="preauth-version" style="margin-top: 12px;">Kasera v4.3 • Service &amp; Educate UMKM</div>
+        <div class="preauth-version" style="margin-top: 12px;">Kasera v4.4 • Service &amp; Educate UMKM</div>
       </div>
     </section>
 
@@ -185,12 +185,12 @@
             </div>
             <span class="badge-pro">TRIAL 7 HARI</span>
           </div>
-          <p class="plan-fit">Cocok untuk UMKM berkembang yang ingin scan nota otomatis, laporan siap KUR &amp; kontrol kasir.</p>
+          <p class="plan-fit">Cocok untuk UMKM berkembang yang ingin scan nota otomatis, laporan siap KUR &amp; privasi kasir.</p>
           <ul class="plan-features">
             <li>Semua fitur Paket Gratis + <strong>Kamera Scan Nota AI</strong></li>
             <li>Ekspor Laba Rugi PDF &amp; Excel siap ajukan KUR</li>
             <li>Pengingat tagihan jatuh tempo 1-klik via WA</li>
-            <li>Mode Kasir Anti-Curang &amp; CCTV Catatan</li>
+            <li>Mode Privasi Kasir (Kunci PIN) &amp; Audit Log</li>
           </ul>
           <button type="button" class="btn btn-primary btn-block">Mulai Trial 7 Hari Gratis</button>
         </div>
@@ -438,6 +438,40 @@
       </nav>
     </div>
 
+    <!-- MODAL: PIN PEMILIK (MODE PRIVASI KASIR) -->
+    <div id="pinModal" class="modal-backdrop hidden" onclick="if(event.target===this) Kasera.closeModal('pinModal')">
+      <form class="modal-sheet" onsubmit="Kasera.submitPinForm(event)">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <span id="pinModalTitle" class="sheet-title">Masukkan PIN Pemilik</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="Kasera.closeModal('pinModal')">Batal</button>
+        </div>
+
+        <p id="pinModalDesc" style="font-size:12.5px; color:var(--slate-500); line-height:1.5; margin-bottom:14px;">
+          Masukkan 4 digit PIN Pemilik untuk menonaktifkan Mode Privasi Kasir.
+        </p>
+
+        <div class="input-group">
+          <input
+            id="pinInput"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="4"
+            class="input-field pin-input-field"
+            placeholder="• • • •"
+            autocomplete="off"
+            required
+          />
+          <div id="pinErrorMsg" class="pin-error-msg hidden">PIN salah. PIN bawaan adalah 1234.</div>
+        </div>
+
+        <button id="pinSubmitBtn" type="submit" class="btn btn-primary btn-block" style="padding:12px;">
+          Konfirmasi PIN
+        </button>
+      </form>
+    </div>
+
     <!-- MODAL: KAMERA SCAN NOTA / STRUK AI -->
     <div id="scanModal" class="modal-backdrop hidden" onclick="if(event.target===this) Kasera.closeScanModal()">
       <div class="modal-sheet">
@@ -648,18 +682,6 @@
       </div>
     </div>
 
-    <!-- MODAL: MUTASI PERLU DITINJAU -->
-    <div id="reviewBankModal" class="modal-backdrop hidden" onclick="if(event.target===this) Kasera.closeModal('reviewBankModal')">
-      <div class="modal-sheet">
-        <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <span class="sheet-title">Mutasi Perlu Ditinjau</span>
-          <button type="button" class="btn btn-outline btn-sm" onclick="Kasera.closeModal('reviewBankModal')">Tutup</button>
-        </div>
-        <div id="reviewBankBody"></div>
-      </div>
-    </div>
-
     <!-- MODAL: BACA ARTIKEL EDUKASI -->
     <div id="eduModal" class="modal-backdrop hidden" onclick="if(event.target===this) Kasera.closeModal('eduModal')">
       <div class="modal-sheet">
@@ -758,7 +780,7 @@
           <strong>2. Kelola Penjualan &amp; Pembelian:</strong> Buat faktur, pantau jatuh tempo, dan tandai lunas 1 klik.<br/>
           <strong>3. Pisahkan Uang Pribadi:</strong> Pilih kategori <em>Ambil Uang Pribadi</em> saat ambil uang usaha untuk kebutuhan rumah.<br/>
           <strong>4. Stok &amp; Penyusutan:</strong> Atur stok barang dagang dan % penyusutan alat di menu Lainnya.<br/>
-          <strong>5. Scan Nota &amp; Sera AI:</strong> Gunakan kamera scan nota atau tanya Sera AI di kanan bawah kapan saja.
+          <strong>5. Mode Privasi Kasir:</strong> Aktifkan di Pengaturan saat HP dipegang karyawan agar laba bersih &amp; tombol hapus terkunci PIN Pemilik.
         </div>
         <button class="btn btn-primary btn-block" onclick="Kasera.closeModal('guideModal')">Siap Dicoba!</button>
       </div>
@@ -775,7 +797,7 @@
         <div class="card" style="font-size:12.5px; line-height:1.65; color:var(--navy-700); margin-bottom:14px;">
           <p style="margin-bottom:8px;"><strong>1. Kepemilikan Data Usaha:</strong> Seluruh catatan penjualan, pembelian, kas, utang-piutang, dan stok sepenuhnya milik pengguna UMKM.</p>
           <p style="margin-bottom:8px;"><strong>2. Perlindungan Privasi:</strong> Kasera tidak menjual atau membagikan data keuangan pribadi pengguna ke pihak ketiga tanpa persetujuan pemilik akun.</p>
-          <p style="margin-bottom:8px;"><strong>3. Keamanan Akses:</strong> Fitur Pengguna &amp; Peran serta Audit Log menjaga catatan usaha dari penghapusan tanpa izin.</p>
+          <p style="margin-bottom:8px;"><strong>3. Keamanan Akses:</strong> Mode Privasi Kasir (Kunci PIN) dan Audit Log menjaga catatan usaha dari penghapusan tanpa izin.</p>
           <p><strong>4. Hak Pengguna:</strong> Pengguna bebas mengunduh laporan keuangannya (PDF/Excel) dan menghapus data kapan saja.</p>
         </div>
         <button class="btn btn-primary btn-block" onclick="Kasera.closeModal('privacyModal')">Mengerti</button>
@@ -796,7 +818,7 @@
           • <strong>Kamera Scan Nota AI:</strong> Jepret nota grosir, otomatis terbaca.<br />
           • <strong>Laporan Laba Rugi &amp; Ekspor PDF/Excel:</strong> Siap syarat KUR bank.<br />
           • <strong>Ingatkan Pelanggan via WA:</strong> Kirim pengingat tagihan 1 klik.<br />
-          • <strong>Akun Kasir Anti-Curang:</strong> Karyawan tak bisa hapus catatan.
+          • <strong>Mode Privasi Kasir (Kunci PIN):</strong> Sembunyikan saldo &amp; kunci hapus nota.
         </div>
 
         <button class="btn btn-yellow btn-block" onclick="Kasera.activateProTrial()">

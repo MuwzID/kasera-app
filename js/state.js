@@ -1,5 +1,5 @@
 /* =========================================================
-   KASERA v4.1 — STATE MANAGEMENT & MESIN PERHITUNGAN
+   KASERA v4.4 — STATE MANAGEMENT & MESIN PERHITUNGAN
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
@@ -8,6 +8,7 @@ Kasera.state = {
   isLoggedIn: false,
   authMode: 'masuk',
   currentTab: 'beranda',
+  prevTab: 'beranda',
   txFilter: 'semua',
   txSearch: '',
   salesFilter: 'Semua',
@@ -36,14 +37,25 @@ Kasera.loadState = function () {
     Kasera.state.data = Kasera.getInitialData();
   }
 
-  // Migrasi aman agar data lama di HP tidak error
+  // Migrasi aman agar data lama di HP tidak error & bersih dari mutasi dummy
   const d = Kasera.state.data;
+  d.pendingBank = [];
   d.profile = d.profile || {};
   if (!d.profile.username) {
     d.profile.username = (d.profile.ownerName || 'pengguna').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_umkm';
   }
   if (typeof d.profile.avatar !== 'string') d.profile.avatar = '';
   if (typeof d.soundEnabled !== 'boolean') d.soundEnabled = true;
+  if (!d.ownerPin || !/^\d{4}$/.test(String(d.ownerPin))) d.ownerPin = '1234';
+
+  // Perhalus label akses karyawan lama bila masih tersimpan di localStorage
+  if (Array.isArray(d.staff)) {
+    d.staff.forEach((s) => {
+      if (s.access && s.access.includes('Anti-Hapus')) {
+        s.access = 'Akses Terbatas (Catat Saja)';
+      }
+    });
+  }
 
   if (d.isPro && !d.proTrialEndsAt) {
     d.proTrialEndsAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
@@ -81,11 +93,13 @@ Kasera.saveState = function () {
 
 Kasera.resetState = function () {
   Kasera.state.data = Kasera.getInitialData();
+  Kasera.state.data.pendingBank = [];
+  Kasera.state.data.ownerPin = '1234';
   Kasera.saveState();
 };
 
 Kasera.addAuditLog = function (action) {
-  const actor = Kasera.state.data.isKasirMode ? 'Kasir Rina' : 'Pemilik';
+  const actor = Kasera.state.data.isKasirMode ? 'Kasir' : 'Pemilik';
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
@@ -109,7 +123,7 @@ Kasera.getSummary = function () {
     invoices,
     inventory,
     equipment,
-    pendingBank
+    pendingBank = []
   } = Kasera.state.data;
 
   let totalMasuk = 0;
