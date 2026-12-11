@@ -1,8 +1,48 @@
 /* =========================================================
-   KASERA v4.4 — STATE MANAGEMENT & MESIN PERHITUNGAN
+   KASERA v4.4 — STATE MANAGEMENT & MESIN PERHITUNGAN (START 0)
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
+
+Kasera.ZERO_MIGRATION_KEY = 'kasera_zero_start_v1';
+
+// Bungkus getInitialData dari data.js agar semua nominal & riwayat mulai dari 0
+(function () {
+  const origGetInitialData = Kasera.getInitialData;
+  Kasera.getInitialData = function () {
+    const base = typeof origGetInitialData === 'function' ? origGetInitialData() : {};
+    const ownerName = base.profile?.ownerName || 'Habib';
+    const ownerStaff = Array.isArray(base.staff) && base.staff.length > 0
+      ? [{ ...base.staff[0], salary: 0 }]
+      : [{ id: 'stf-owner', name: ownerName, role: 'Pemilik', access: 'Akses Penuh', salary: 0 }];
+
+    const cleaned = {
+      ...base,
+      openingBalance: { Tunai: 0, QRIS: 0 },
+      transactions: [],
+      invoices: [],
+      inventory: [],
+      equipment: [],
+      pendingBank: [],
+      auditLogs: [],
+      staff: ownerStaff,
+      ownerPin: '1234'
+    };
+
+    // Nolkan juga data grafik bulanan jika tersimpan di data.js
+    ['monthlyProfit', 'monthlyHistory', 'profitHistory', 'chartData'].forEach((key) => {
+      if (Array.isArray(cleaned[key])) {
+        cleaned[key] = cleaned[key].map((item) =>
+          typeof item === 'object' && item !== null
+            ? { ...item, value: 0, profit: 0, amount: 0, income: 0, expense: 0 }
+            : 0
+        );
+      }
+    });
+
+    return cleaned;
+  };
+})();
 
 Kasera.state = {
   isLoggedIn: false,
@@ -37,7 +77,31 @@ Kasera.loadState = function () {
     Kasera.state.data = Kasera.getInitialData();
   }
 
-  // Migrasi aman agar data lama di HP tidak error & bersih dari mutasi dummy
+  // Reset otomatis 1 kali agar data dummy lama di browser langsung bersih jadi Rp 0
+  if (localStorage.getItem(Kasera.ZERO_MIGRATION_KEY) !== '1') {
+    const oldData = Kasera.state.data || {};
+    const fresh = Kasera.getInitialData();
+    if (oldData.profile) {
+      fresh.profile = { ...fresh.profile, ...oldData.profile };
+      if (fresh.staff[0] && fresh.profile.ownerName) {
+        fresh.staff[0].name = fresh.profile.ownerName;
+      }
+    }
+    if (typeof oldData.isPro === 'boolean') fresh.isPro = oldData.isPro;
+    if (oldData.proTrialEndsAt) fresh.proTrialEndsAt = oldData.proTrialEndsAt;
+    if (typeof oldData.soundEnabled === 'boolean') fresh.soundEnabled = oldData.soundEnabled;
+    if (oldData.ownerPin && /^\d{4}$/.test(String(oldData.ownerPin))) fresh.ownerPin = oldData.ownerPin;
+
+    Kasera.state.data = fresh;
+    Kasera.saveState();
+    try {
+      localStorage.setItem(Kasera.ZERO_MIGRATION_KEY, '1');
+    } catch (err) {
+      // Abaikan jika browser membatasi localStorage
+    }
+  }
+
+  // Migrasi aman agar data lama di HP tidak error
   const d = Kasera.state.data;
   d.pendingBank = [];
   d.profile = d.profile || {};
@@ -48,7 +112,6 @@ Kasera.loadState = function () {
   if (typeof d.soundEnabled !== 'boolean') d.soundEnabled = true;
   if (!d.ownerPin || !/^\d{4}$/.test(String(d.ownerPin))) d.ownerPin = '1234';
 
-  // Perhalus label akses karyawan lama bila masih tersimpan di localStorage
   if (Array.isArray(d.staff)) {
     d.staff.forEach((s) => {
       if (s.access && s.access.includes('Anti-Hapus')) {
@@ -93,8 +156,6 @@ Kasera.saveState = function () {
 
 Kasera.resetState = function () {
   Kasera.state.data = Kasera.getInitialData();
-  Kasera.state.data.pendingBank = [];
-  Kasera.state.data.ownerPin = '1234';
   Kasera.saveState();
 };
 
@@ -118,11 +179,11 @@ Kasera.addAuditLog = function (action) {
 
 Kasera.getSummary = function () {
   const {
-    openingBalance,
-    transactions,
-    invoices,
-    inventory,
-    equipment,
+    openingBalance = { Tunai: 0, QRIS: 0 },
+    transactions = [],
+    invoices = [],
+    inventory = [],
+    equipment = [],
     pendingBank = []
   } = Kasera.state.data;
 
@@ -132,8 +193,8 @@ Kasera.getSummary = function () {
   let kulakan = 0;
   let operasional = 0;
   let gaji = 0;
-  let saldoTunai = openingBalance.Tunai;
-  let saldoQRIS = openingBalance.QRIS;
+  let saldoTunai = Number(openingBalance.Tunai) || 0;
+  let saldoQRIS = Number(openingBalance.QRIS) || 0;
 
   transactions.forEach((tx) => {
     if (tx.type === 'masuk') {
@@ -185,15 +246,22 @@ Kasera.getSummary = function () {
   const totalDueAmount = totalOverdueSales + totalOverduePurchases;
   const notifCount = totalDueCount + lowStockItems.length + pendingBank.length;
 
-  let kurScore = 52;
-  if (transactions.length >= 5) kurScore += 12;
-  if (untungBersih > 0) kurScore += 14;
-  if (totalAmbilPribadi > 0) kurScore += 8;
-  if (totalPenyusutan > 0) kurScore += 6;
-  if (overdueSales.length <= 1) kurScore += 6;
-  kurScore = Math.min(96, Math.max(35, kurScore));
+  let kurScore = 0;
+  let plafonAman = 0;
+  if (transactions.length > 0) {
+    kurScore = 52;
+    if (transactions.length >= 5) kurScore += 12;
+    if (untungBersih > 0) kurScore += 14;
+    if (totalAmbilPribadi > 0) kurScore += 8;
+    if (totalPenyusutan > 0) kurScore += 6;
+    if (overdueSales.length <= 1) kurScore += 6;
+    kurScore = Math.min(96, Math.max(35, kurScore));
 
-  const plafonAman = Math.max(5000000, Math.round((Math.max(untungBersih, 1500000) * 0.3 * 24) / 500000) * 500000);
+    plafonAman = Math.max(
+      5000000,
+      Math.round((Math.max(untungBersih, 1500000) * 0.3 * 24) / 500000) * 500000
+    );
+  }
 
   return {
     totalMasuk,

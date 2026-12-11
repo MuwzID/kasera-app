@@ -1,5 +1,5 @@
 /* =========================================================
-   KASERA v4.4 — CONTROLLER UTAMA, PIN PRIVASI KASIR & SOUND
+   KASERA v4.4 — CONTROLLER UTAMA, PIN PRIVASI KASIR, SOUND & OCR v3
    ========================================================= */
 
 window.Kasera = window.Kasera || {};
@@ -7,6 +7,9 @@ window.Kasera = window.Kasera || {};
 Kasera.ONBOARDING_KEY = 'kasera_v4_onboarded';
 Kasera._obSlide = 0;
 Kasera._scanStream = null;
+Kasera._scanFacingMode = 'environment';
+Kasera._lastScanResult = null;
+Kasera._tesseractLoading = null;
 Kasera._tempAvatar = null;
 Kasera._audioCtx = null;
 Kasera._pinMode = 'unlock';
@@ -358,9 +361,8 @@ Kasera.toggleKasirMode = function (checked) {
     Kasera.saveState();
     Kasera.renderCurrentPage();
     Kasera.playSound('success');
-    Kasera.showToast('Mode Privasi Kasir aktif. Saldo & tombol hapus terkunci.');
+    Kasera.showToast('Mode Privasi Kasir aktif. Saldo & laporan disembunyikan.');
   } else {
-    // Tetap biarkan toggle menyala sampai PIN Pemilik benar
     Kasera.renderCurrentPage();
     Kasera.openPinModal('unlock');
   }
@@ -509,7 +511,7 @@ Kasera.closeModal = function (id) {
   document.getElementById(id)?.classList.add('hidden');
 };
 
-/* ----- KAMERA SCAN NOTA / STRUK AI ----- */
+/* ----- KAMERA SCAN NOTA / STRUK AI (POTRET 3:4 + OCR ASLI v3) ----- */
 Kasera.triggerScanNota = function () {
   if (!Kasera.isProActive()) {
     return Kasera.openProModal('Kamera Scan Nota AI');
@@ -517,23 +519,51 @@ Kasera.triggerScanNota = function () {
   Kasera.openScanModal();
 };
 
+Kasera.ensureTesseract = function () {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (Kasera._tesseractLoading) return Kasera._tesseractLoading;
+
+  Kasera._tesseractLoading = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    script.async = true;
+    script.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR gagal dimuat')));
+    script.onerror = () => reject(new Error('Gagal memuat mesin OCR (cek koneksi internet)'));
+    document.head.appendChild(script);
+  });
+
+  return Kasera._tesseractLoading;
+};
+
 Kasera.openScanModal = function () {
+  Kasera._lastScanResult = null;
+  Kasera.resetScanUI();
+  Kasera.openModal('scanModal');
+  Kasera.startScanCamera();
+};
+
+Kasera.resetScanUI = function () {
+  const stage = document.getElementById('scanStage');
   const video = document.getElementById('scanVideo');
   const preview = document.getElementById('scanPreviewImg');
   const overlay = document.getElementById('scanOverlay');
+  const loading = document.getElementById('scanLoadingOverlay');
   const fallback = document.getElementById('scanFallbackMsg');
+  const controls = document.getElementById('scanControls');
+  const resultBox = document.getElementById('scanResultBox');
   const status = document.getElementById('scanStatusText');
   const snapBtn = document.getElementById('btnSnapScan');
 
+  stage?.classList.remove('hidden');
+  video?.classList.remove('hidden');
   if (preview) { preview.src = ''; preview.classList.add('hidden'); }
-  if (video) video.classList.remove('hidden');
-  if (overlay) overlay.classList.remove('hidden');
-  if (fallback) fallback.classList.add('hidden');
+  overlay?.classList.remove('hidden');
+  loading?.classList.add('hidden');
+  fallback?.classList.add('hidden');
+  controls?.classList.remove('hidden');
+  resultBox?.classList.add('hidden');
   if (snapBtn) snapBtn.disabled = false;
-  if (status) status.textContent = 'Mengaktifkan kamera belakang...';
-
-  Kasera.openModal('scanModal');
-  Kasera.startScanCamera();
+  if (status) status.textContent = 'Mengaktifkan kamera potret...';
 };
 
 Kasera.startScanCamera = async function () {
@@ -545,15 +575,19 @@ Kasera.startScanCamera = async function () {
   Kasera.stopScanCamera();
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    if (fallback) fallback.classList.remove('hidden');
+    fallback?.classList.remove('hidden');
     if (snapBtn) snapBtn.disabled = true;
-    if (status) status.textContent = 'Browser tidak mendukung kamera langsung. Klik Ambil / Pilih Foto.';
+    if (status) status.textContent = 'Kamera tidak tersedia. Klik Galeri untuk pilih foto struk.';
     return;
   }
 
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } },
+      video: {
+        facingMode: { ideal: Kasera._scanFacingMode },
+        width: { ideal: 1280 },
+        height: { ideal: 1920 }
+      },
       audio: false
     });
     Kasera._scanStream = stream;
@@ -561,11 +595,13 @@ Kasera.startScanCamera = async function () {
       video.srcObject = stream;
       await video.play();
     }
-    if (status) status.textContent = 'Arahkan kamera ke nota/struk belanja, lalu klik Jepret Nota.';
+    fallback?.classList.add('hidden');
+    if (snapBtn) snapBtn.disabled = false;
+    if (status) status.textContent = 'Posisikan struk di dalam bingkai tegak, pastikan angka tajam lalu jepret.';
   } catch (err) {
-    if (fallback) fallback.classList.remove('hidden');
+    fallback?.classList.remove('hidden');
     if (snapBtn) snapBtn.disabled = true;
-    if (status) status.textContent = 'Izin kamera belum aktif. Gunakan tombol Ambil / Pilih Foto.';
+    if (status) status.textContent = 'Izin kamera belum aktif. Gunakan tombol Galeri untuk unggah foto struk.';
   }
 };
 
@@ -583,19 +619,46 @@ Kasera.closeScanModal = function () {
   Kasera.closeModal('scanModal');
 };
 
+Kasera.switchScanCamera = function () {
+  Kasera._scanFacingMode = Kasera._scanFacingMode === 'environment' ? 'user' : 'environment';
+  Kasera.startScanCamera();
+  Kasera.showToast(Kasera._scanFacingMode === 'environment' ? 'Beralih ke kamera belakang.' : 'Beralih ke kamera depan.');
+};
+
+Kasera.retakeScan = function () {
+  Kasera._lastScanResult = null;
+  Kasera.resetScanUI();
+  Kasera.startScanCamera();
+};
+
 Kasera.captureScanPhoto = function () {
   const video = document.getElementById('scanVideo');
   const canvas = document.getElementById('scanCanvas');
   const preview = document.getElementById('scanPreviewImg');
   if (!video || !canvas || !video.videoWidth) {
-    return Kasera.showToast('Kamera belum siap. Gunakan tombol Ambil / Pilih Foto.');
+    return Kasera.showToast('Kamera belum siap. Gunakan tombol Galeri.');
   }
 
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  const targetRatio = 3 / 4;
+  let sx = 0, sy = 0, sw = vw, sh = vh;
 
-  const imgUrl = canvas.toDataURL('image/jpeg', 0.85);
+  if (vw / vh > targetRatio) {
+    sw = Math.round(vh * targetRatio);
+    sx = Math.round((vw - sw) / 2);
+  } else {
+    sh = Math.round(vw / targetRatio);
+    sy = Math.round((vh - sh) / 2);
+  }
+
+  const outW = Math.min(1200, Math.max(720, sw));
+  const outH = Math.round(outW / targetRatio);
+  canvas.width = outW;
+  canvas.height = outH;
+  canvas.getContext('2d').drawImage(video, sx, sy, sw, sh, 0, 0, outW, outH);
+
+  const imgUrl = canvas.toDataURL('image/jpeg', 0.92);
   Kasera.playSound('shutter');
   Kasera.stopScanCamera();
 
@@ -604,7 +667,7 @@ Kasera.captureScanPhoto = function () {
     preview.src = imgUrl;
     preview.classList.remove('hidden');
   }
-  Kasera.processScannedReceipt('Foto Kamera Nota');
+  Kasera.runReceiptOCR(imgUrl);
 };
 
 Kasera.handleScanFile = function (event) {
@@ -614,42 +677,332 @@ Kasera.handleScanFile = function (event) {
   const reader = new FileReader();
   reader.onload = (e) => {
     Kasera.stopScanCamera();
-    const video = document.getElementById('scanVideo');
+    document.getElementById('scanVideo')?.classList.add('hidden');
+    document.getElementById('scanFallbackMsg')?.classList.add('hidden');
     const preview = document.getElementById('scanPreviewImg');
-    const fallback = document.getElementById('scanFallbackMsg');
-    if (video) video.classList.add('hidden');
-    if (fallback) fallback.classList.add('hidden');
     if (preview) {
       preview.src = e.target.result;
       preview.classList.remove('hidden');
     }
     Kasera.playSound('shutter');
-    Kasera.processScannedReceipt(file.name || 'Struk Belanja');
+    Kasera.runReceiptOCR(e.target.result);
   };
   reader.readAsDataURL(file);
   event.target.value = '';
 };
 
-Kasera.processScannedReceipt = function (sourceName) {
+Kasera.preprocessReceiptImage = function (dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1500;
+      const minWidth = 900;
+      let w = img.width;
+      let h = img.height;
+
+      if (w < minWidth && h < maxDim) {
+        const up = Math.min(2, minWidth / w);
+        w = Math.round(w * up);
+        h = Math.round(h * up);
+      } else if (Math.max(w, h) > maxDim) {
+        const down = maxDim / Math.max(w, h);
+        w = Math.round(w * down);
+        h = Math.round(h * down);
+      }
+
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+
+      let minL = 255, maxL = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (lum < minL) minL = lum;
+        if (lum > maxL) maxL = lum;
+      }
+      const range = Math.max(30, maxL - minL);
+      const contrast = 1.35;
+
+      for (let i = 0; i < d.length; i += 4) {
+        let lum = ((0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] - minL) / range) * 255;
+        lum = (lum - 128) * contrast + 128;
+        lum = Math.max(0, Math.min(255, lum));
+        d[i] = d[i + 1] = d[i + 2] = lum;
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      resolve(c.toDataURL('image/png'));
+    };
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+};
+
+Kasera.setScanProgress = function (pct, label) {
+  const bar = document.getElementById('scanProgressBar');
+  const txt = document.getElementById('scanProgressLabel');
+  if (bar) bar.style.width = `${Math.max(8, Math.min(100, pct))}%`;
+  if (txt && label) txt.textContent = label;
+};
+
+Kasera.runReceiptOCR = async function (imgDataUrl) {
+  const loading = document.getElementById('scanLoadingOverlay');
+  const controls = document.getElementById('scanControls');
   const status = document.getElementById('scanStatusText');
-  if (status) status.textContent = 'Sera AI sedang membaca nominal & item dari nota...';
 
-  const samples = [
-    { amount: 185000, note: 'Scan Nota: Belanja minyak & gula grosir', cat: 'Belanja Stok' },
-    { amount: 325000, note: 'Scan Nota: Restok beras & kebutuhan toko', cat: 'Belanja Stok' },
-    { amount: 75000, note: 'Scan Nota: Plastik kemasan & operasional', cat: 'Operasional Toko' }
-  ];
-  const pick = samples[Math.floor(Math.random() * samples.length)];
+  loading?.classList.remove('hidden');
+  controls?.classList.add('hidden');
+  Kasera.setScanProgress(12, 'Menyiapkan mesin Sera OCR...');
+  if (status) status.textContent = 'Sedang memindai struk, mohon tunggu sebentar...';
 
-  setTimeout(() => {
-    Kasera.closeScanModal();
-    Kasera.openTxModal('keluar');
-    document.getElementById('txAmount').value = pick.amount;
-    document.getElementById('txNote').value = pick.note;
-    Kasera.selectTxCategory(pick.cat);
+  try {
+    const processedUrl = await Kasera.preprocessReceiptImage(imgDataUrl);
+    Kasera.setScanProgress(24, 'Memuat model baca teks...');
+
+    const Tesseract = await Kasera.ensureTesseract();
+    const res = await Tesseract.recognize(processedUrl, 'eng', {
+      logger: (m) => {
+        if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+          const pct = Math.round(35 + m.progress * 62);
+          Kasera.setScanProgress(pct, `Membaca teks struk... ${Math.round(m.progress * 100)}%`);
+        } else if (m.status) {
+          Kasera.setScanProgress(30, 'Memproses gambar struk...');
+        }
+      }
+    });
+
+    const rawText = (res?.data?.text || '').trim();
+    const parsed = Kasera.parseReceiptText(rawText);
+    Kasera._lastScanResult = { ...parsed, imgDataUrl, rawText };
+
+    Kasera.showScanResultCard(Kasera._lastScanResult);
     Kasera.playSound('success');
-    Kasera.showToast(`Nota (${sourceName}) terbaca Sera AI. Cek nominal lalu Simpan.`);
-  }, 950);
+  } catch (err) {
+    loading?.classList.add('hidden');
+    controls?.classList.remove('hidden');
+    if (status) status.textContent = 'Gagal membaca struk. Pastikan koneksi aktif atau foto ulang lebih terang.';
+    Kasera.showToast('Scan gagal: ' + (err.message || 'coba foto ulang'));
+  }
+};
+
+Kasera.parseReceiptText = function (rawText) {
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+
+  const extractAmounts = (line) => {
+    let clean = line
+      .replace(/^[^a-zA-Z]*\d{5,}\b/g, ' ')
+      .replace(/\d+(?:[.,]\d+)*[.,]\d{1,2}[.,]\d+(?:[.,]\d+)*/g, ' ')
+      .replace(/\d+(?:[.,]\d+){3,}/g, ' ')
+      .replace(/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/g, ' ')
+      .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ')
+      .replace(/\b08\d{2}[\s\-]?\d{3,4}[\s\-]?\d{3,4}\b/g, ' ')
+      .replace(/\b\d{7,}\b/g, ' ');
+
+    clean = clean.replace(/(?<=\d)[Oo](?=\d|[.,]|\b)/g, '0');
+    clean = clean.replace(/(?<=\d)[lI](?=\d|[.,]|\b)/g, '1');
+    clean = clean.replace(/(\d)[.,]{1,2}\s*(?=\d{3}(?!\d))/g, '$1.');
+    clean = clean.replace(/([.,])00(?![\d])/g, '');
+
+    const matches = clean.match(/(?:rp\.?\s*)?(?<![\d.,])\d{1,3}(?:\.\d{3})+(?![\d.,])|(?<![\d.,])[1-9]\d{3,6}(?![\d.,])/gi) || [];
+    const nums = [];
+
+    matches.forEach((token) => {
+      const hasSep = /\./.test(token.replace(/rp\.?/i, ''));
+      const digits = token.replace(/[^\d]/g, '');
+      if (!digits || digits.startsWith('0')) return;
+      const val = parseInt(digits, 10);
+      if (isNaN(val) || val < 500 || val > 50000000) return;
+      if (!hasSep && val >= 2015 && val <= 2035) return;
+      if (!hasSep && val % 50 !== 0) return;
+      nums.push({ val, hasSep });
+    });
+    return nums;
+  };
+
+  let totalFromLabel = 0;
+  let totalLabelScore = -1;
+  let cashVal = 0;
+  let changeVal = 0;
+  const bodyAmounts = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const low = lines[i].toLowerCase();
+    const compact = low.replace(/[^a-z0-9]/g, '');
+
+    const isNoiseLine =
+      /\b(npwp|nap|pkp|telp|wa|fax)\b/i.test(low) ||
+      /(npwp|pkp|penguk|jl|jll|jalan|gatot|gatut|subrot|subroid|sokaraja|telp|rcp|shopee|voucher|pesanantar|kenapajak|termasukppn|diskon|discount|hemat|poin|point)/.test(compact) ||
+      /\d+[.,]\s*\d+[.,]\s*\d+[.,]\s*\d+/.test(lines[i]) ||
+      /\d+[.,]\d{1,2}[.,]\d{3}/.test(lines[i]);
+
+    if (isNoiseLine) continue;
+
+    const isChange = /(kembali|kembai|kemeali|kenbali|kembal|change|susuk)/.test(compact);
+    const isCash = /(tunai|tuna1|cash|ca5h|casb|bayartunai|uangbayar)/.test(compact) && !/(total|t0tal|tota1)/.test(compact);
+    const isGrandTotal = /(grandtotal|totalbayar|totalbelanja|totalharga|totaltagihan|hargajual|nettotal|jumlahbayar)/.test(compact);
+    const isTotal = /(total|t0tal|tota1|t0ta1|totai|iotal|1otal)/.test(compact) && !/(subtotal|item|qty|barang|pcs)/.test(compact);
+    const isSubtotal = /(subtotal|jumlah|tagihan)/.test(compact);
+
+    let lineNums = extractAmounts(lines[i]);
+    if (lineNums.length === 0 && (isGrandTotal || isTotal || isCash || isChange) && lines[i + 1]) {
+      lineNums = extractAmounts(lines[i + 1]);
+    }
+
+    if (isChange && lineNums.length > 0) {
+      changeVal = lineNums[lineNums.length - 1].val;
+      continue;
+    }
+
+    if (isCash && lineNums.length > 0) {
+      cashVal = lineNums[lineNums.length - 1].val;
+      continue;
+    }
+
+    lineNums.forEach(({ val, hasSep }) => {
+      bodyAmounts.push({ val, hasSep, idx: i });
+
+      if (isGrandTotal || isTotal || isSubtotal) {
+        let sc = isGrandTotal ? 100 : (isTotal ? 90 : 55);
+        if (hasSep) sc += 10;
+        if (val % 100 === 0) sc += 5;
+        if (sc > totalLabelScore || (sc === totalLabelScore && val > totalFromLabel)) {
+          totalLabelScore = sc;
+          totalFromLabel = val;
+        }
+      }
+    });
+  }
+
+  const computedFromCash = (cashVal > 0 && changeVal > 0 && cashVal > changeVal)
+    ? (cashVal - changeVal)
+    : 0;
+
+  let matchedBySum = 0;
+  for (let i = 2; i < bodyAmounts.length; i++) {
+    const candidate = bodyAmounts[i].val;
+    const prevVals = bodyAmounts.slice(0, i).map((b) => b.val);
+    const sumAll = prevVals.reduce((a, b) => a + b, 0);
+    if (sumAll === candidate) {
+      matchedBySum = candidate;
+      break;
+    }
+  }
+
+  let bestAmount = 0;
+  if (computedFromCash > 0 && (computedFromCash === totalFromLabel || computedFromCash === matchedBySum || totalFromLabel === 0)) {
+    bestAmount = computedFromCash;
+  } else if (matchedBySum > 0) {
+    bestAmount = matchedBySum;
+  } else if (totalFromLabel > 0) {
+    bestAmount = totalFromLabel;
+  } else if (computedFromCash > 0) {
+    bestAmount = computedFromCash;
+  } else if (bodyAmounts.length > 0) {
+    bestAmount = Math.max(...bodyAmounts.map((b) => b.val));
+  } else if (cashVal > 0) {
+    bestAmount = cashVal;
+  }
+
+  let merchant = '';
+  let bestMerchantScore = -1;
+
+  for (let i = 0; i < Math.min(6, lines.length); i++) {
+    const rawLine = lines[i];
+    const alphaCount = (rawLine.match(/[a-zA-Z]/g) || []).length;
+    const noiseCount = (rawLine.match(/[|\[\]{}_~<>\\]/g) || []).length;
+    if (alphaCount < 5 || noiseCount >= 2) continue;
+
+    const cleaned = rawLine.replace(/[^a-zA-Z0-9\s&.,\/-]/g, ' ').replace(/\s+/g, ' ').trim();
+    const lowC = cleaned.toLowerCase();
+    if (/^(jl\.?|jll|jalan|rt|rw|telp|hp|wa|npwp|nap|tgl|tol|tanggal|kasir|no\.|\d)/i.test(lowC)) continue;
+
+    const words = cleaned.split(' ').filter((w) => w.length >= 2);
+    if (words.length < 2 && alphaCount < 7) continue;
+
+    let mScore = Math.min(alphaCount, 24) + words.length * 4;
+    if (/\b(pt|cv|ud|tb|toko|warung|pasaraya|mart|minimarket|supermarket|grosir|apotek|cafe|kopi|resto|bakery|indomaret|alfamart|alfamidi|rita)\b/i.test(cleaned)) {
+      mScore += 40;
+    }
+    if (cleaned === cleaned.toUpperCase()) mScore += 8;
+
+    if (mScore > bestMerchantScore) {
+      bestMerchantScore = mScore;
+      merchant = cleaned.slice(0, 36);
+    }
+  }
+
+  const fullLow = rawText.toLowerCase();
+  let category = 'Belanja Stok';
+  if (/(pln|listrik|token|pdam|wifi|indihome|internet|tagihan air)/.test(fullLow)) {
+    category = 'Listrik & Air';
+  } else if (/(spbu|pertamina|pertalite|pertamax|bensin|parkir|plastik|kresek|lakban|fotocopy|atk|gunting|bulpoint|bolpoin|pulpen)/.test(fullLow)) {
+    category = 'Operasional Toko';
+  }
+
+  const wallet = /(qris|debit|kredit|card|transfer|bca|bri|bni|mandiri|gopay|ovo|dana|shopeepay|non\s*tunai)/.test(fullLow)
+    ? 'QRIS'
+    : 'Tunai';
+
+  const note = merchant ? `Scan Nota: ${merchant}` : 'Scan Nota Belanja';
+  return { amount: bestAmount, merchant, category, wallet, note };
+};
+
+Kasera.showScanResultCard = function (res) {
+  document.getElementById('scanStage')?.classList.add('hidden');
+  document.getElementById('scanLoadingOverlay')?.classList.add('hidden');
+  document.getElementById('scanControls')?.classList.add('hidden');
+
+  const box = document.getElementById('scanResultBox');
+  const thumb = document.getElementById('scanThumbImg');
+  const amtEl = document.getElementById('scanResAmount');
+  const metaEl = document.getElementById('scanResMeta');
+  const noteEl = document.getElementById('scanResNote');
+  const rawEl = document.getElementById('scanRawText');
+  const status = document.getElementById('scanStatusText');
+
+  if (thumb) thumb.src = res.imgDataUrl || '';
+  if (amtEl) {
+    amtEl.textContent = res.amount > 0 ? Kasera.formatRp(res.amount) : 'Belum terbaca';
+    amtEl.classList.toggle('is-warn', res.amount <= 0);
+  }
+  if (metaEl) metaEl.textContent = `${res.category} • ${res.wallet}`;
+  if (noteEl) noteEl.textContent = res.note;
+  if (rawEl) rawEl.textContent = res.rawText || '(Tidak ada teks terbaca. Coba foto lebih dekat & terang.)';
+
+  if (status) {
+    status.textContent = res.amount > 0
+      ? 'Nominal berhasil dibaca! Cek dulu sebelum masuk ke catatan.'
+      : 'Nominal belum terbaca jelas (foto agak buram/gelap). Kamu bisa Foto Ulang atau isi manual.';
+  }
+
+  box?.classList.remove('hidden');
+};
+
+Kasera.applyScanResult = function () {
+  const res = Kasera._lastScanResult;
+  Kasera.closeScanModal();
+  Kasera.openTxModal('keluar');
+
+  if (res) {
+    const amtInput = document.getElementById('txAmount');
+    const noteInput = document.getElementById('txNote');
+    if (amtInput && res.amount > 0) amtInput.value = res.amount;
+    if (noteInput) noteInput.value = res.note || 'Scan Nota Belanja';
+    Kasera.selectTxCategory(res.category || 'Belanja Stok');
+    Kasera.selectTxWallet(res.wallet || 'Tunai');
+  }
+
+  Kasera.showToast(res?.amount > 0 ? 'Data hasil scan dimasukkan. Cek lalu klik Simpan.' : 'Silakan lengkapi nominal lalu Simpan.');
 };
 
 /* ----- TRANSAKSI KAS & BANK ----- */
@@ -1095,3 +1448,926 @@ Kasera.showToast = function (msg) {
 };
 
 document.addEventListener('DOMContentLoaded', Kasera.init);
+
+/* =========================================================
+   FITUR PILIHAN BAHASA (INDONESIA / ENGLISH — i18n ENGINE)
+   ========================================================= */
+
+Kasera.LANG_KEY = 'kasera_app_lang';
+
+Kasera.getLang = function () {
+  if (Kasera.state?.data?.lang === 'en') return 'en';
+  if (Kasera.state?.data?.lang === 'id') return 'id';
+  return localStorage.getItem(Kasera.LANG_KEY) === 'en' ? 'en' : 'id';
+};
+
+Kasera.setLanguage = function (lang) {
+  const next = lang === 'en' ? 'en' : 'id';
+  if (Kasera.state?.data) {
+    Kasera.state.data.lang = next;
+    Kasera.saveState();
+  }
+  try {
+    localStorage.setItem(Kasera.LANG_KEY, next);
+  } catch (err) {
+    // Abaikan jika browser membatasi localStorage
+  }
+
+  document.documentElement.lang = next;
+
+  if (Kasera.state?.aiMessages?.length === 1 && Kasera.state.aiMessages[0].sender === 'bot') {
+    Kasera.state.aiMessages[0].text = next === 'en'
+      ? 'Hi! I\'m <strong>Sera AI</strong>, your Kasera finance assistant. Ask anything about net profit, equipment depreciation, low stock, or KUR loan readiness.'
+      : 'Halo! Aku <strong>Sera AI</strong>, asisten keuangan Kasera. Tanya apa saja soal laba bersih, penyusutan alat, stok menipis, atau kesiapan KUR usahamu.';
+  }
+
+  if (Kasera.state?.isLoggedIn) {
+    Kasera.renderCurrentPage();
+  }
+  Kasera.applyLanguage();
+  Kasera.playSound('success');
+  Kasera.showToast(next === 'en' ? 'Language switched to English.' : 'Bahasa diubah ke Indonesia.');
+};
+
+Kasera.I18N_EXACT = {
+  'Beranda': 'Home',
+  'Penjualan': 'Sales',
+  'Pembelian': 'Purchases',
+  'Kas & Bank': 'Cash & Bank',
+  'Lainnya': 'More',
+  'Pengaturan': 'Settings',
+  'Laporan': 'Reports',
+  'Detail': 'Details',
+  'Batal': 'Cancel',
+  'Simpan': 'Save',
+  'Tutup': 'Close',
+  'Kembali': 'Back',
+  'Lanjut': 'Next',
+  'Lewati': 'Skip',
+  'Semua': 'All',
+  'Keluar': 'Log Out',
+  'Keluar Akun': 'Log Out',
+  'Ubah': 'Edit',
+  'Hapus': 'Delete',
+  'Tambah': 'Add',
+  'Aktif': 'Active',
+  'Nonaktif': 'Off',
+  'Kas rapi, usaha naik.': 'Tidy cash, growing business.',
+  'Mulai Gratis': 'Start Free',
+  'Buat Akun Kasera': 'Create Kasera Account',
+  'Masuk ke Kasera': 'Sign In to Kasera',
+  'Buat Akun & Mulai': 'Create Account & Start',
+  'Masuk': 'Sign In',
+  'Daftar': 'Sign Up',
+  'Buat Akun': 'Sign Up',
+  'Pilih Paket': 'Choose Plan',
+  'Kasera Gratis': 'Kasera Free',
+  'Paket Gratis': 'Free Plan',
+  'Coba Gratis 7 Hari': 'Try 7 Days Free',
+  'Lanjutkan dengan Google': 'Continue with Google',
+  'Masuk Cepat (Demo)': 'Quick Demo Access',
+  'Sudah punya akun?': 'Already have an account?',
+  'Belum punya akun?': 'Don\'t have an account?',
+  'Kata sandi': 'Password',
+  'atau masuk cepat': 'or quick sign in',
+  'Coba Langsung': 'Try Now',
+  'Lupa kata sandi?': 'Forgot password?',
+  'Lihat Tur Aplikasi': 'View App Tour',
+  'Total Kas & Bank': 'Total Cash & Bank',
+  'Pemasukan': 'Income',
+  'Pengeluaran': 'Expenses',
+  'Piutang': 'Receivables',
+  'Utang': 'Payables',
+  'Faktur': 'Invoice',
+  'Tagihan': 'Bills',
+  'Scan': 'Scan',
+  'Catat': 'Record',
+  'Laba usaha': 'Business Profit',
+  'Laba Usaha': 'Business Profit',
+  'Laba Bersih': 'Net Profit',
+  'Arus Kas': 'Cash Flow',
+  'Uang Pribadi': 'Personal Draw',
+  'Ambil Uang Pribadi': 'Personal Withdrawal',
+  'Belum ada transaksi': 'No transactions yet',
+  'Belum ada catatan transaksi': 'No transactions recorded yet',
+  'Draft': 'Draft',
+  'Dikirim': 'Sent',
+  'Jatuh Tempo': 'Overdue',
+  'Lunas': 'Paid',
+  'Belum Lunas': 'Unpaid',
+  'Tandai Lunas': 'Mark Paid',
+  'Ingatkan WA': 'Remind via WA',
+  'Buat Faktur Penjualan': 'Create Sales Invoice',
+  'Catat Tagihan Pembelian': 'Record Purchase Bill',
+  'Nama Pelanggan / Usaha': 'Customer / Business Name',
+  'Nama Pemasok / Grosir': 'Supplier / Wholesaler Name',
+  'Catat Transaksi': 'Record Transaction',
+  'Scan Nota': 'Scan Receipt',
+  '+ Pemasukan': '+ Income',
+  '- Pengeluaran': '- Expense',
+  'Nominal (Rp)': 'Amount (Rp)',
+  'Kategori': 'Category',
+  'Dompet / Pembayaran': 'Wallet / Payment',
+  'Tunai (Laci)': 'Cash (Drawer)',
+  'QRIS / Bank': 'QRIS / Bank',
+  'Catatan Singkat (Opsional)': 'Short Note (Optional)',
+  'Penjualan Tunai': 'Cash Sales',
+  'Penjualan QRIS': 'QRIS Sales',
+  'Pelunasan Faktur': 'Invoice Payment',
+  'Modal Tambahan': 'Additional Capital',
+  'Pemasukan Lain': 'Other Income',
+  'Belanja Stok': 'Stock Purchase',
+  'Listrik & Air': 'Utilities',
+  'Gaji Karyawan': 'Staff Salary',
+  'Operasional Toko': 'Store Operations',
+  'Bayar Tagihan': 'Bill Payment',
+  'Scan Nota AI': 'AI Receipt Scan',
+  'Posisikan struk tegak (potret) & terang': 'Hold receipt upright (portrait) & well-lit',
+  'Galeri': 'Gallery',
+  'Putar': 'Flip',
+  'Hasil Baca Sera OCR': 'Sera OCR Result',
+  'Catatan:': 'Note:',
+  'Lihat teks mentah hasil baca struk': 'View raw OCR receipt text',
+  'Foto Ulang': 'Retake',
+  'Pakai ke Catatan': 'Use in Entry',
+  'Belum terbaca': 'Not detected',
+  'Stok & Peralatan': 'Stock & Equipment',
+  'Barang Dagang': 'Inventory',
+  'Peralatan Usaha': 'Business Equipment',
+  'Laba Rugi': 'Profit & Loss',
+  'Skor Kesiapan KUR': 'KUR Loan Readiness',
+  'Skor KUR': 'KUR Score',
+  'Ekspor PDF': 'Export PDF',
+  'Ekspor Excel': 'Export Excel',
+  'Edukasi Keuangan': 'Finance Tips',
+  'Edukasi': 'Learn',
+  'Karyawan': 'Staff',
+  'Karyawan & Akses': 'Staff & Access',
+  'Mode Privasi Kasir': 'Cashier Privacy Mode',
+  'Suara Ketukan UI': 'UI Tap Sounds',
+  'Edit Profil': 'Edit Profile',
+  'Simpan Profil': 'Save Profile',
+  'Atur PIN Pemilik': 'Set Owner PIN',
+  'Ubah PIN Pemilik': 'Change Owner PIN',
+  'Masukkan PIN Pemilik': 'Enter Owner PIN',
+  'Buka Mode Pemilik': 'Unlock Owner Mode',
+  'Simpan PIN Baru': 'Save New PIN',
+  'Atur Ulang Data': 'Reset Data',
+  'Panduan': 'Guide',
+  'Kebijakan Privasi': 'Privacy Policy',
+  'Paham, Terima Kasih!': 'Got it, Thanks!',
+  'Tanya Sera AI': 'Ask Sera AI',
+  'Kirim': 'Send'
+};
+
+Kasera.I18N_PATTERNS = [
+  [/^Selamat pagi,/i, 'Good morning,'],
+  [/^Selamat siang,/i, 'Good afternoon,'],
+  [/^Selamat sore,/i, 'Good afternoon,'],
+  [/^Selamat malam,/i, 'Good evening,'],
+  [/^Tunai\s+/i, 'Cash '],
+  [/^Pribadi\s+/i, 'Personal '],
+  [/^Bersih\s+/i, 'Net '],
+  [/\bSusut\b/g, 'Depr.'],
+  [/\bfaktur aktif\b/gi, 'active invoices'],
+  [/\btagihan aktif\b/gi, 'active bills'],
+  [/\bbulan ini\b/gi, 'this month'],
+  [/\bHari ini,/g, 'Today,'],
+  [/^Paket:\s*Gratis/i, 'Plan: Free'],
+  [/^Paket:\s*Pro Trial \((\d+)h\)/i, 'Plan: Pro Trial ($1d)'],
+  [/^Nominal berhasil dibaca! Cek dulu sebelum masuk ke catatan\./i, 'Amount detected! Review before saving to your log.'],
+  [/^Arahkan kamera ke struk belanja secara tegak, lalu tekan tombol jepret\./i, 'Point camera upright at the receipt, then tap capture.'],
+  [/^Posisikan struk di dalam bingkai tegak, pastikan angka tajam lalu jepret\./i, 'Align receipt inside the frame, keep numbers sharp, then tap capture.'],
+  [/^Mengaktifkan kamera potret\.\.\./i, 'Starting portrait camera...'],
+  [/^Sedang memindai struk, mohon tunggu sebentar\.\.\./i, 'Scanning receipt, please wait...']
+];
+
+Kasera.translateString = function (str, lang) {
+  if (!str || lang !== 'en') return str;
+  const trimmed = str.trim();
+  if (!trimmed) return str;
+
+  if (Object.prototype.hasOwnProperty.call(Kasera.I18N_EXACT, trimmed)) {
+    return str.replace(trimmed, Kasera.I18N_EXACT[trimmed]);
+  }
+
+  if (trimmed.includes('•')) {
+    const parts = trimmed.split('•').map((p) => {
+      const t = p.trim();
+      return Kasera.I18N_EXACT[t] || (t === 'Tunai' ? 'Cash' : t);
+    });
+    const joined = parts.join(' • ');
+    if (joined !== trimmed) return str.replace(trimmed, joined);
+  }
+
+  let out = trimmed;
+  for (let i = 0; i < Kasera.I18N_PATTERNS.length; i++) {
+    const [regex, rep] = Kasera.I18N_PATTERNS[i];
+    if (regex.test(out)) out = out.replace(regex, rep);
+  }
+  return out !== trimmed ? str.replace(trimmed, out) : str;
+};
+
+Kasera.applyLanguage = function (rootEl) {
+  const lang = Kasera.getLang();
+  const root = rootEl || document.body;
+  if (!root) return;
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) => {
+      const parent = node.parentElement;
+      if (!parent) return NodeFilter.FILTER_REJECT;
+      const tag = parent.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'PRE' || tag === 'TEXTAREA') {
+        return NodeFilter.FILTER_REJECT;
+      }
+      if (parent.closest('[data-no-i18n="true"]')) return NodeFilter.FILTER_REJECT;
+      return node.nodeValue && node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+
+  let node;
+  while ((node = walker.nextNode())) {
+    if (typeof node._kaseraOrig !== 'string') {
+      node._kaseraOrig = node.nodeValue;
+    }
+    node.nodeValue = lang === 'en'
+      ? Kasera.translateString(node._kaseraOrig, 'en')
+      : node._kaseraOrig;
+  }
+
+  const phMap = {
+    'Cari transaksi...': 'Search transactions...',
+    'Cari faktur atau pelanggan...': 'Search invoice or customer...',
+    'Cari tagihan atau pemasok...': 'Search bill or supplier...',
+    'Misal: Belanja minyak goreng 2 dus': 'e.g. Cooking oil restock',
+    'Tanya Sera AI soal kas, stok, KUR...': 'Ask Sera AI about cash, stock, KUR...',
+    'Nama lengkap pemilik': 'Owner full name',
+    'Nama usaha / warung': 'Business / store name'
+  };
+
+  root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
+    if (!el.dataset.origPlaceholder) el.dataset.origPlaceholder = el.placeholder;
+    const orig = el.dataset.origPlaceholder;
+    el.placeholder = lang === 'en' ? (phMap[orig] || orig) : orig;
+  });
+
+  document.querySelectorAll('.kasera-lang-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+};
+
+Kasera.injectSettingsLanguageCard = function () {
+  const container = document.getElementById('pageContainer');
+  if (!container || Kasera.state?.currentTab !== 'pengaturan') return;
+  if (container.querySelector('#kaseraLangCard')) return;
+
+  const lang = Kasera.getLang();
+  const card = document.createElement('div');
+  card.id = 'kaseraLangCard';
+  card.className = 'lang-setting-card';
+  card.setAttribute('data-no-i18n', 'true');
+  card.innerHTML = `
+    <div class="lang-setting-left">
+      <div class="lang-setting-ico" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M2 12h20"></path>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="lang-setting-title">${lang === 'en' ? 'App Language' : 'Bahasa Aplikasi'}</div>
+        <div class="lang-setting-sub">${lang === 'en' ? 'Indonesian / English' : 'Indonesia / Inggris'}</div>
+      </div>
+    </div>
+    <div class="lang-pill-group">
+      <button type="button" class="kasera-lang-btn ${lang === 'id' ? 'active' : ''}" data-lang="id" onclick="Kasera.setLanguage('id')">ID</button>
+      <button type="button" class="kasera-lang-btn ${lang === 'en' ? 'active' : ''}" data-lang="en" onclick="Kasera.setLanguage('en')">EN</button>
+    </div>
+  `;
+
+  const headerEl = container.querySelector('.v4-top-bar, .page-header, .settings-header, .top-bar, header');
+  if (headerEl && headerEl.parentNode) {
+    headerEl.insertAdjacentElement('afterend', card);
+  } else {
+    container.prepend(card);
+  }
+};
+
+(function () {
+  const origRenderPage = Kasera.renderCurrentPage;
+  Kasera.renderCurrentPage = function () {
+    origRenderPage.apply(this, arguments);
+    Kasera.injectSettingsLanguageCard();
+    Kasera.applyLanguage();
+  };
+
+  const origShowPreAuth = Kasera.showPreAuthScreen;
+  Kasera.showPreAuthScreen = function () {
+    origShowPreAuth.apply(this, arguments);
+    Kasera.applyLanguage();
+  };
+
+  const origOpenModal = Kasera.openModal;
+  Kasera.openModal = function (id) {
+    origOpenModal.apply(this, arguments);
+    Kasera.applyLanguage(document.getElementById(id));
+  };
+
+  if (typeof Kasera.renderCategoryChips === 'function') {
+    const origChips = Kasera.renderCategoryChips;
+    Kasera.renderCategoryChips = function () {
+      origChips.apply(this, arguments);
+      Kasera.applyLanguage(document.getElementById('txModal'));
+    };
+  }
+
+  const origAskAi = Kasera.askAi;
+  Kasera.askAi = function (question) {
+    if (Kasera.getLang() !== 'en') return origAskAi.apply(this, arguments);
+
+    const sum = Kasera.getSummary();
+    const low = String(question || '').toLowerCase();
+    let reply = `<strong>Sera AI</strong> summary: Total Cash &amp; Bank is <strong>${Kasera.formatRp(sum.totalKasBank)}</strong> with Net Profit of <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (${sum.marginPct}% margin).`;
+
+    if (low.includes('profit') || low.includes('laba') || low.includes('untung')) {
+      reply = `Your net profit this month is <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (${sum.marginPct}% margin), after business costs &amp; depreciation of ${Kasera.formatRp(sum.totalPenyusutan)} and separated from personal withdrawals of ${Kasera.formatRp(sum.totalAmbilPribadi)}.`;
+    } else if (low.includes('depr') || low.includes('equip') || low.includes('alat') || low.includes('susut')) {
+      reply = `Total equipment depreciation this month is <strong>${Kasera.formatRp(sum.totalPenyusutan)}</strong> across ${Kasera.state.data.equipment.length} assets.`;
+    } else if (low.includes('stock') || low.includes('stok')) {
+      reply = sum.lowStockItems.length
+        ? `${sum.lowStockItems.length} items are running low: <strong>${sum.lowStockItems.map((s) => `${s.name} (${s.qty} ${s.unit})`).join(', ')}</strong>. Consider restocking soon.`
+        : 'All inventory stock levels look safe today.';
+    } else if (low.includes('kur') || low.includes('loan') || low.includes('pinjam')) {
+      reply = `Your KUR readiness score is <strong>${sum.kurScore}/100</strong> with an estimated safe credit limit of <strong>${Kasera.formatRp(sum.plafonAman)}</strong>.`;
+    }
+
+    Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
+    Kasera.state.aiMessages.push({ sender: 'user', text: Kasera.escapeHtml(question) });
+    Kasera.state.aiMessages.push({
+      sender: 'bot',
+      isTyping: true,
+      text: '<span class="ai-typing-dots"><span></span><span></span><span></span></span>'
+    });
+    Kasera.renderAiChatBox();
+
+    clearTimeout(Kasera._aiReplyTimer);
+    Kasera._aiReplyTimer = setTimeout(() => {
+      Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
+      Kasera.state.aiMessages.push({ sender: 'bot', text: reply });
+      Kasera.renderAiChatBox();
+      Kasera.playSound('success');
+    }, 450);
+  };
+})();
+
+/* =========================================================
+   KARTU SOSIAL MEDIA & KONTAK RESMI KASERA (HALAMAN PENGATURAN)
+   ========================================================= */
+
+Kasera.OFFICIAL_LINKS = [
+  {
+    id: 'ig',
+    label: 'Instagram',
+    url: 'https://instagram.com/kasera.app',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"></circle></svg>'
+  },
+  {
+    id: 'fb',
+    label: 'Facebook',
+    url: 'https://facebook.com/kasera.app',
+    svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02Z"/></svg>'
+  },
+  {
+    id: 'tt',
+    label: 'TikTok',
+    url: 'https://tiktok.com/@kasera.app',
+    svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/></svg>'
+  },
+  {
+    id: 'email',
+    label: 'Email',
+    url: 'mailto:halo@kasera.app',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"></rect><path d="m3.5 6 8.5 6.5L20.5 6"></path></svg>'
+  },
+  {
+    id: 'contact',
+    label: 'Kontak',
+    labelEn: 'Contact',
+    url: 'https://wa.me/6281234567890?text=Halo%20Tim%20Kasera',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>'
+  }
+];
+
+Kasera.injectSocialLinksCard = function () {
+  const container = document.getElementById('pageContainer');
+  if (!container || Kasera.state?.currentTab !== 'pengaturan') return;
+  if (container.querySelector('#kaseraSocialCard')) return;
+
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const card = document.createElement('div');
+  card.id = 'kaseraSocialCard';
+  card.className = 'social-connect-card';
+  card.setAttribute('data-no-i18n', 'true');
+
+  card.innerHTML = `
+    <div class="social-connect-head">
+      <div class="social-connect-title">${isEn ? 'Connect with Kasera' : 'Terhubung dengan Kasera'}</div>
+      <div class="social-connect-sub">${isEn ? 'Follow updates or reach our support team' : 'Ikuti info terbaru & hubungi tim dukungan kami'}</div>
+    </div>
+    <div class="social-icon-grid">
+      ${Kasera.OFFICIAL_LINKS.map((item) => `
+        <a class="social-icon-item" href="${item.url}" target="_blank" rel="noopener noreferrer">
+          <span class="social-icon-tile">${item.svg}</span>
+          <span class="social-icon-label">${isEn && item.labelEn ? item.labelEn : item.label}</span>
+        </a>
+      `).join('')}
+    </div>
+  `;
+
+  container.appendChild(card);
+};
+
+(function () {
+  const prevRender = Kasera.renderCurrentPage;
+  Kasera.renderCurrentPage = function () {
+    prevRender.apply(this, arguments);
+    Kasera.injectSocialLinksCard();
+  };
+})();
+
+/* =========================================================
+   SOSIAL MEDIA & KONTAK USAHA PENGGUNA (EDIT PROFIL + PDF)
+   ========================================================= */
+
+Kasera.BIZ_SOCIAL_FIELDS = [
+  {
+    key: 'ig',
+    label: 'Instagram',
+    placeholder: '@namatoko atau link IG',
+    placeholderEn: '@storename or IG link',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"></circle></svg>'
+  },
+  {
+    key: 'fb',
+    label: 'Facebook',
+    placeholder: 'Nama halaman atau link FB',
+    placeholderEn: 'Page name or FB link',
+    svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02Z"/></svg>'
+  },
+  {
+    key: 'tt',
+    label: 'TikTok',
+    placeholder: '@namatoko atau link TikTok',
+    placeholderEn: '@storename or TikTok link',
+    svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/></svg>'
+  },
+  {
+    key: 'email',
+    label: 'Email',
+    placeholder: 'email@tokokamu.com',
+    placeholderEn: 'email@yourstore.com',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"></rect><path d="m3.5 6 8.5 6.5L20.5 6"></path></svg>'
+  },
+  {
+    key: 'contact',
+    label: 'Kontak',
+    labelEn: 'Contact',
+    placeholder: '08xxxxxxxxxx (WA / Telepon)',
+    placeholderEn: '08xxxxxxxxxx (WA / Phone)',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>'
+  }
+];
+
+Kasera.buildSocialUrl = function (key, rawVal) {
+  const val = String(rawVal || '').trim();
+  if (!val) return '';
+  if (/^https?:\/\//i.test(val) || /^mailto:/i.test(val) || /^tel:/i.test(val)) return val;
+
+  if (key === 'ig') return 'https://instagram.com/' + val.replace(/^@+/, '');
+  if (key === 'fb') return 'https://facebook.com/' + val.replace(/^@+/, '');
+  if (key === 'tt') return 'https://tiktok.com/@' + val.replace(/^@+/, '');
+  if (key === 'email') return 'mailto:' + val;
+  if (key === 'contact') {
+    let digits = val.replace(/[^\d]/g, '');
+    if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+    return digits ? `https://wa.me/${digits}` : '';
+  }
+  return val;
+};
+
+Kasera.ensureProfileSocialInputs = function () {
+  const modal = document.getElementById('profileModal');
+  if (!modal) return;
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+
+  let box = document.getElementById('bizSocialInputsWrap');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'bizSocialInputsWrap';
+    box.className = 'biz-social-form-box';
+    box.setAttribute('data-no-i18n', 'true');
+
+    const bizTypeEl = document.getElementById('editBizType');
+    const anchor = bizTypeEl?.closest('.input-group') || modal.querySelector('form .input-group:last-of-type');
+    if (anchor && anchor.parentNode) {
+      anchor.insertAdjacentElement('afterend', box);
+    } else {
+      modal.querySelector('form')?.appendChild(box);
+    }
+  }
+
+  const socials = Kasera.state?.data?.profile?.socials || {};
+  box.innerHTML = `
+    <div class="biz-social-form-title">${isEn ? 'Store Social Media & Contact (Optional)' : 'Sosial Media & Kontak Usaha (Opsional)'}</div>
+    <div class="biz-social-form-sub">${isEn ? 'Shown on your store profile & PDF reports.' : 'Tampil di profil usaha & otomatis masuk di ekspor laporan PDF.'}</div>
+    <div class="biz-social-inputs-list">
+      ${Kasera.BIZ_SOCIAL_FIELDS.map((f) => `
+        <div class="biz-social-input-row">
+          <span class="biz-social-input-ico" title="${isEn && f.labelEn ? f.labelEn : f.label}">${f.svg}</span>
+          <input
+            type="${f.key === 'email' ? 'email' : 'text'}"
+            id="editSocial_${f.key}"
+            class="input-field biz-social-field"
+            placeholder="${isEn ? f.placeholderEn : f.placeholder}"
+            value="${Kasera.escapeHtml(socials[f.key] || '')}"
+          />
+        </div>
+      `).join('')}
+    </div>
+  `;
+};
+
+Kasera.injectBizSocialCard = function () {
+  const container = document.getElementById('pageContainer');
+  if (!container || Kasera.state?.currentTab !== 'pengaturan') return;
+  if (container.querySelector('#kaseraBizSocialCard')) return;
+
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const socials = Kasera.state?.data?.profile?.socials || {};
+  const filled = Kasera.BIZ_SOCIAL_FIELDS.filter((f) => (socials[f.key] || '').trim() !== '');
+
+  const card = document.createElement('div');
+  card.id = 'kaseraBizSocialCard';
+  card.className = 'biz-social-display-card';
+  card.setAttribute('data-no-i18n', 'true');
+
+  if (filled.length === 0) {
+    card.innerHTML = `
+      <button type="button" class="biz-social-empty-btn" onclick="Kasera.openProfileModal()">
+        <span class="biz-social-empty-ico">+</span>
+        <span class="biz-social-empty-text">
+          <strong>${isEn ? 'Add Store Social Media & Contact' : 'Tambah Sosmed & Kontak Usaha'}</strong>
+          <span>Instagram, Facebook, TikTok, Email, ${isEn ? 'Contact' : 'Kontak'}</span>
+        </span>
+      </button>
+    `;
+  } else {
+    card.innerHTML = `
+      <div class="biz-social-disp-head">
+        <span>${isEn ? 'Store Socials & Contact' : 'Sosmed & Kontak Usaha'}</span>
+        <button type="button" class="biz-social-edit-link" onclick="Kasera.openProfileModal()">${isEn ? 'Edit' : 'Ubah'}</button>
+      </div>
+      <div class="biz-social-disp-row">
+        ${filled.map((f) => {
+          const val = socials[f.key].trim();
+          const url = Kasera.buildSocialUrl(f.key, val);
+          return `
+            <a class="biz-social-pill" href="${Kasera.escapeHtml(url)}" target="_blank" rel="noopener noreferrer" title="${Kasera.escapeHtml(val)}">
+              <span class="biz-social-pill-ico">${f.svg}</span>
+              <span class="biz-social-pill-txt">${Kasera.escapeHtml(isEn && f.labelEn ? f.labelEn : f.label)}</span>
+            </a>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  const profileBtn = container.querySelector('.profile-card-btn');
+  if (profileBtn && profileBtn.parentNode) {
+    profileBtn.insertAdjacentElement('afterend', card);
+  } else {
+    const langCard = container.querySelector('#kaseraLangCard');
+    if (langCard && langCard.parentNode) {
+      langCard.insertAdjacentElement('beforebegin', card);
+    } else {
+      container.prepend(card);
+    }
+  }
+};
+
+Kasera.updatePrintSocialFooter = function () {
+  let el = document.getElementById('kaseraPrintFooter');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'kaseraPrintFooter';
+    el.className = 'print-social-footer';
+    document.body.appendChild(el);
+  }
+
+  const profile = Kasera.state?.data?.profile || {};
+  const socials = profile.socials || {};
+  const parts = Kasera.BIZ_SOCIAL_FIELDS
+    .filter((f) => (socials[f.key] || '').trim() !== '')
+    .map((f) => `${f.label}: ${socials[f.key].trim()}`);
+
+  el.innerHTML = parts.length
+    ? `<strong>${Kasera.escapeHtml(profile.businessName || 'Kasera')}</strong> • ${Kasera.escapeHtml(parts.join('  |  '))}`
+    : '';
+};
+
+(function () {
+  const origOpenProfile = Kasera.openProfileModal;
+  Kasera.openProfileModal = function () {
+    Kasera.ensureProfileSocialInputs();
+    origOpenProfile.apply(this, arguments);
+    const socials = Kasera.state?.data?.profile?.socials || {};
+    Kasera.BIZ_SOCIAL_FIELDS.forEach((f) => {
+      const inp = document.getElementById(`editSocial_${f.key}`);
+      if (inp) inp.value = socials[f.key] || '';
+    });
+  };
+
+  const origSaveProfile = Kasera.saveProfile;
+  Kasera.saveProfile = function (event) {
+    const nextSocials = {};
+    Kasera.BIZ_SOCIAL_FIELDS.forEach((f) => {
+      const inp = document.getElementById(`editSocial_${f.key}`);
+      nextSocials[f.key] = inp ? inp.value.trim() : (Kasera.state?.data?.profile?.socials?.[f.key] || '');
+    });
+
+    origSaveProfile.apply(this, arguments);
+
+    const modal = document.getElementById('profileModal');
+    if (modal && modal.classList.contains('hidden') && Kasera.state?.data?.profile) {
+      Kasera.state.data.profile.socials = nextSocials;
+      Kasera.saveState();
+      Kasera.renderCurrentPage();
+    }
+  };
+
+  const origRender = Kasera.renderCurrentPage;
+  Kasera.renderCurrentPage = function () {
+    origRender.apply(this, arguments);
+    Kasera.injectBizSocialCard();
+  };
+
+  const origExportPDF = Kasera.handleExportPDF;
+  Kasera.handleExportPDF = function () {
+    Kasera.updatePrintSocialFooter();
+    origExportPDF.apply(this, arguments);
+  };
+})();
+
+/* =========================================================
+   FITUR PELENGKAP: BACKUP/RESTORE (.JSON), FAQ & INFO VERSI
+   ========================================================= */
+
+Kasera._getModalHost = function () {
+  return document.getElementById('txModal')?.parentElement || document.body;
+};
+
+Kasera.getTodayIso = function () {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+/* ----- 1. CADANGKAN & PULIHKAN DATA (BACKUP & RESTORE JSON) ----- */
+Kasera.exportBackupJson = function () {
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  if (Kasera.state?.data?.isKasirMode) {
+    return Kasera.showToast(
+      isEn ? 'Cashier Privacy Mode active: Backup is for owner only.' : 'Mode Privasi Kasir aktif: Cadangkan data khusus pemilik.'
+    );
+  }
+
+  const payload = {
+    app: 'Kasera',
+    version: '1.0.0',
+    exportedAt: new Date().toISOString(),
+    data: Kasera.state.data
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Backup_Kasera_${Kasera.getTodayIso()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  Kasera.addAuditLog('Mengunduh file cadangan data (Backup JSON)');
+  Kasera.saveState();
+  Kasera.playSound('success');
+  Kasera.showToast(isEn ? 'Backup file (.json) downloaded.' : 'File cadangan (.json) berhasil diunduh.');
+};
+
+Kasera.triggerRestoreJson = function () {
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  if (Kasera.state?.data?.isKasirMode) {
+    return Kasera.showToast(
+      isEn ? 'Cashier Privacy Mode active: Restore is for owner only.' : 'Mode Privasi Kasir aktif: Pulihkan data khusus pemilik.'
+    );
+  }
+
+  let input = document.getElementById('kaseraRestoreInput');
+  if (!input) {
+    input = document.createElement('input');
+    input.id = 'kaseraRestoreInput';
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.className = 'hidden';
+    input.onchange = Kasera.handleRestoreJsonFile;
+    document.body.appendChild(input);
+  }
+  input.value = '';
+  input.click();
+};
+
+Kasera.handleRestoreJsonFile = function (event) {
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const restored = parsed?.data && parsed?.app === 'Kasera' ? parsed.data : parsed;
+
+      if (!restored || typeof restored !== 'object' || !Array.isArray(restored.transactions) || !restored.profile) {
+        throw new Error('Format file bukan cadangan Kasera');
+      }
+
+      Kasera.state.data = restored;
+      Kasera.addAuditLog(`Memulihkan data dari file ${file.name}`);
+      Kasera.saveState();
+      Kasera.renderCurrentPage();
+      if (typeof Kasera.applyLanguage === 'function') Kasera.applyLanguage();
+      Kasera.playSound('success');
+      Kasera.showToast(isEn ? 'Data restored successfully!' : 'Data pembukuan berhasil dipulihkan!');
+    } catch (err) {
+      Kasera.showToast(isEn ? 'Invalid backup file.' : 'File cadangan tidak valid atau rusak.');
+    }
+  };
+  reader.readAsText(file);
+};
+
+/* ----- 2. PUSAT BANTUAN (FAQ) ----- */
+Kasera.openFaqModal = function () {
+  let modal = document.getElementById('faqModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'faqModal';
+    modal.className = 'modal-backdrop hidden';
+    modal.setAttribute('data-no-i18n', 'true');
+    modal.onclick = (e) => {
+      if (e.target === modal) Kasera.closeModal('faqModal');
+    };
+    Kasera._getModalHost().appendChild(modal);
+  }
+
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const faqs = isEn
+    ? [
+        {
+          q: 'How do I separate business cash from personal spending?',
+          a: 'Record it as Expense and pick the "Personal Withdrawal" category. Kasera automatically separates it so your business net profit stays accurate.'
+        },
+        {
+          q: 'Why is there no Delete button on transaction history?',
+          a: 'To protect bookkeeping integrity and prevent accidental or unauthorized deletions by staff. If a mistake occurs, record a counter-entry with a clear note.'
+        },
+        {
+          q: 'Tips for accurate AI Receipt Scanning (OCR)?',
+          a: 'Place the receipt flat on a dark plain background in good lighting, hold the phone upright (portrait), and ensure the TOTAL numbers look sharp.'
+        },
+        {
+          q: 'How does Cashier Privacy Mode (PIN) work?',
+          a: 'Turn it on in Settings when handing the phone to staff. Total balance, net profit, and Reports are hidden. Turning it off requires your 4-digit Owner PIN (default: 1234).'
+        },
+        {
+          q: 'How do I keep my data safe if I switch phones?',
+          a: 'Use Backup Data (.json) in Settings regularly and save the file to Google Drive or WhatsApp. You can restore it anytime with one tap.'
+        }
+      ]
+    : [
+        {
+          q: 'Bagaimana cara memisahkan uang usaha dan uang pribadi?',
+          a: 'Catat sebagai Pengeluaran lalu pilih kategori "Ambil Uang Pribadi". Kasera otomatis memisahkannya dari biaya operasional agar hitungan laba bersih tetap jujur.'
+        },
+        {
+          q: 'Kenapa riwayat transaksi tidak ada tombol hapus?',
+          a: 'Demi menjaga keamanan dan integritas pembukuan agar catatan tidak bisa dihapus sembarangan saat toko dijaga karyawan. Jika ada salah catat, buat transaksi koreksi dengan catatan penjelas.'
+        },
+        {
+          q: 'Tips agar hasil Scan Nota AI terbaca akurat?',
+          a: 'Letakkan struk rata di alas polos yang gelap dan terang, posisikan kamera tegak (potret), lalu pastikan angka di baris TOTAL tampak tajam sebelum dijepret.'
+        },
+        {
+          q: 'Bagaimana cara kerja Mode Privasi Kasir (PIN)?',
+          a: 'Aktifkan di Pengaturan saat HP toko dipegang kasir. Total saldo, laba bersih, dan menu Laporan otomatis disembunyikan. Untuk kembali ke Mode Pemilik wajib memasukkan 4 digit PIN (bawaan: 1234).'
+        },
+        {
+          q: 'Bagaimana menjaga data aman saat ganti HP?',
+          a: 'Gunakan fitur Cadangkan Data (.json) di Pengaturan secara berkala dan simpan file-nya di Google Drive. Saat pindah HP, cukup klik Pulihkan Data.'
+        }
+      ];
+
+  const waContact = (Kasera.OFFICIAL_LINKS || []).find((x) => x.id === 'contact')?.url || 'https://wa.me/6281234567890?text=Halo%20Tim%20Kasera';
+
+  modal.innerHTML = `
+    <div class="modal-sheet faq-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header" style="margin-bottom: 12px;">
+        <span class="sheet-title">${isEn ? 'Help Center (FAQ)' : 'Pusat Bantuan (FAQ)'}</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="Kasera.closeModal('faqModal')">${isEn ? 'Close' : 'Tutup'}</button>
+      </div>
+
+      <div class="faq-list">
+        ${faqs.map((item, i) => `
+          <details class="faq-item" ${i === 0 ? 'open' : ''}>
+            <summary>${item.q}</summary>
+            <p>${item.a}</p>
+          </details>
+        `).join('')}
+      </div>
+
+      <a class="btn btn-primary btn-block faq-wa-btn" href="${waContact}" target="_blank" rel="noopener noreferrer">
+        ${isEn ? 'Contact Kasera Support (WhatsApp)' : 'Hubungi Tim Bantuan Kasera (WhatsApp)'}
+      </a>
+    </div>
+  `;
+
+  Kasera.openModal('faqModal');
+};
+
+/* ----- SISIPKAN KE HALAMAN PENGATURAN ----- */
+Kasera.injectToolsAndFaqUI = function () {
+  const container = document.getElementById('pageContainer');
+  if (!container || Kasera.state?.currentTab !== 'pengaturan') return;
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+
+  if (!container.querySelector('#kaseraToolsCard')) {
+    const card = document.createElement('div');
+    card.id = 'kaseraToolsCard';
+    card.className = 'tools-data-card';
+    card.setAttribute('data-no-i18n', 'true');
+    card.innerHTML = `
+      <div class="tools-data-head">${isEn ? 'Backup & Help' : 'Cadangan Data & Bantuan'}</div>
+
+      <div class="tools-backup-grid">
+        <button type="button" class="tools-mini-btn" onclick="Kasera.exportBackupJson()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>${isEn ? 'Backup (.json)' : 'Cadangkan Data'}</span>
+        </button>
+        <button type="button" class="tools-mini-btn" onclick="Kasera.triggerRestoreJson()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <span>${isEn ? 'Restore (.json)' : 'Pulihkan Data'}</span>
+        </button>
+      </div>
+
+      <button type="button" class="tools-row-btn" onclick="Kasera.openFaqModal()">
+        <span class="tools-row-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </span>
+        <span class="tools-row-txt">
+          <strong>${isEn ? 'Help Center (FAQ)' : 'Pusat Bantuan (FAQ)'}</strong>
+          <span>${isEn ? 'Quick answers & WhatsApp support' : 'Tanya-jawab cepat & bantuan WhatsApp'}</span>
+        </span>
+        <span class="tools-row-chev">›</span>
+      </button>
+    `;
+
+    const socialCard = container.querySelector('#kaseraSocialCard');
+    if (socialCard && socialCard.parentNode) {
+      socialCard.insertAdjacentElement('beforebegin', card);
+    } else {
+      container.appendChild(card);
+    }
+  }
+
+  if (!container.querySelector('#kaseraVersionFoot')) {
+    const foot = document.createElement('div');
+    foot.id = 'kaseraVersionFoot';
+    foot.className = 'kasera-version-footer';
+    foot.setAttribute('data-no-i18n', 'true');
+    foot.innerHTML = `
+      <strong>Kasera v1.0.0</strong> • ${isEn ? 'Tidy cash, growing business.' : 'Kas rapi, usaha naik.'}<br/>
+      <span>${isEn ? 'Developed by Kasera Team — P2MW UMP' : 'Dikembangkan oleh Tim Kasera — P2MW UMP'}</span>
+    `;
+    container.appendChild(foot);
+  }
+};
+
+(function () {
+  const prevRender = Kasera.renderCurrentPage;
+  Kasera.renderCurrentPage = function () {
+    prevRender.apply(this, arguments);
+    Kasera.injectToolsAndFaqUI();
+  };
+})();
