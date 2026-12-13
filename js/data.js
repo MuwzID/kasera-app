@@ -69,8 +69,8 @@ Kasera.EDU_ARTICLES = [
 Kasera.getInitialData = function () {
   return {
     profile: {
-      ownerName: 'Habib',
-      username: 'habib_barokah',
+      ownerName: 'SeraGuys',
+      username: 'sera_barokah',
       businessName: 'Warung Sembako Barokah',
       businessType: 'UMKM Perdagangan',
       email: 'usaha@kasera.id',
@@ -241,7 +241,7 @@ Kasera.getInitialData = function () {
       { month: 'Nov', net: 2980000 }
     ],
     staff: [
-      { id: 'stf-1', name: 'Habib', role: 'Pemilik Usaha', access: 'Akses Penuh', salary: 0 },
+      { id: 'stf-1', name: 'Sera', role: 'Pemilik Usaha', access: 'Akses Penuh', salary: 0 },
       { id: 'stf-2', name: 'Rina', role: 'Kasir Harian', access: 'Catat Saja (Anti-Hapus)', salary: 1200000 }
     ],
     auditLogs: [

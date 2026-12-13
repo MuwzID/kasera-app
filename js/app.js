@@ -2801,13 +2801,16 @@ Kasera.injectSettingsProCard = function () {
   const daysLeft = Kasera.getProRemainingDays();
 
   const bar = document.createElement('div');
+  const iconHtml = isPro
+  ? `<img src="assets/logo-kasera-pro.png" alt="Kasera Pro" style="width:100%; height:100%; object-fit:cover; border-radius:10px;">`
+  : `<span style="font-size:16px; font-weight:800;">✦</span>`;
   bar.id = 'kaseraSettingsProCard';
   bar.className = `kasera-pro-bar ${isPro ? 'is-pro' : ''}`;
   bar.setAttribute('data-no-i18n', 'true');
   bar.onclick = Kasera.openManageProModal;
   bar.innerHTML = `
     <div class="kasera-pro-bar-left">
-      <div class="kasera-pro-bar-icon">${isPro ? '★' : '✦'}</div>
+      <div class="kasera-pro-bar-icon" style="${isPro ? 'background:transparent; padding:0;' : ''}">${iconHtml}</div>
       <div style="min-width:0;">
         <div class="kasera-pro-bar-title">
           ${isPro
@@ -2925,5 +2928,197 @@ Kasera.bindHomePlanBadge = function () {
     prevRender.apply(this, arguments);
     Kasera.injectSettingsProCard();
     Kasera.bindHomePlanBadge();
+  };
+})();
+
+/* =========================================================
+   TAUTAN MASUK KE WEBSITE RESMI KASERA (KASERA-WEB)
+   ========================================================= */
+
+// Ganti dengan URL Vercel kasera-web kamu sekarang (nanti tinggal ganti ke 'https://kaseraumkm.id')
+Kasera.WEB_URL = 'https://kasera-web-iota.vercel.app';
+
+Kasera.ensureWebLinkStyle = function () {
+  if (document.getElementById('kaseraWebLinkStyle')) return;
+  const style = document.createElement('style');
+  style.id = 'kaseraWebLinkStyle';
+  style.textContent = `
+    .kasera-web-card {
+      margin: 12px 0;
+      padding: 14px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 1.5px solid #DCEBFF;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .kasera-web-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .kasera-web-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .kasera-web-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #EFF6FF;
+      color: #2563EB;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .kasera-web-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.2;
+    }
+    .kasera-web-sub {
+      font-size: 11px;
+      color: #64748B;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kasera-web-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #EFF6FF;
+      color: #2563EB;
+      border: 1px solid #BFDBFE;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .kasera-web-btn:active {
+      background: #2563EB;
+      color: #FFFFFF;
+    }
+    .kasera-web-links {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #E2E8F0;
+    }
+    .kasera-web-chip {
+      flex: 1;
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      color: #334155;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .kasera-web-chip:active {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+      color: #2563EB;
+    }
+    .kasera-preauth-web {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #64748B;
+    }
+    .kasera-preauth-web a {
+      color: #2563EB;
+      font-weight: 700;
+      text-decoration: none;
+    }
+  `;
+  document.head.appendChild(style);
+};
+
+Kasera.injectSettingsWebCard = function () {
+  Kasera.ensureWebLinkStyle();
+  const container = document.getElementById('pageContainer');
+  if (!container || Kasera.state?.currentTab !== 'pengaturan') return;
+  if (container.querySelector('#kaseraSettingsWebCard')) return;
+
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const baseUrl = (Kasera.WEB_URL || 'https://kasera-web-iota.vercel.app').replace(/\/$/, '');
+
+  const card = document.createElement('div');
+  card.id = 'kaseraSettingsWebCard';
+  card.className = 'kasera-web-card';
+  card.setAttribute('data-no-i18n', 'true');
+  card.innerHTML = `
+    <div class="kasera-web-top">
+      <div class="kasera-web-left">
+        <div class="kasera-web-icon" aria-hidden="true">🌐</div>
+        <div style="min-width:0;">
+          <div class="kasera-web-title">${isEn ? 'Official Kasera Website' : 'Website Resmi Kasera'}</div>
+          <div class="kasera-web-sub">${isEn ? 'Product info, UMKM articles & partnership' : 'Info produk, edukasi UMKM & kemitraan'}</div>
+        </div>
+      </div>
+      <a class="kasera-web-btn" href="${baseUrl}" target="_blank" rel="noopener noreferrer">
+        ${isEn ? 'Visit ↗' : 'Buka Web ↗'}
+      </a>
+    </div>
+    <div class="kasera-web-links">
+      <a class="kasera-web-chip" href="${baseUrl}/#edukasi" target="_blank" rel="noopener noreferrer">${isEn ? 'Education' : 'Edukasi'}</a>
+      <a class="kasera-web-chip" href="${baseUrl}/#kemitraan" target="_blank" rel="noopener noreferrer">${isEn ? 'Partnership' : 'Kemitraan'}</a>
+      <a class="kasera-web-chip" href="${baseUrl}/#faq" target="_blank" rel="noopener noreferrer">FAQ</a>
+    </div>
+  `;
+
+  const proBar = container.querySelector('#kaseraSettingsProCard');
+  if (proBar && proBar.parentNode) {
+    proBar.insertAdjacentElement('afterend', card);
+  } else {
+    container.appendChild(card);
+  }
+};
+
+Kasera.injectPreAuthWebLink = function () {
+  Kasera.ensureWebLinkStyle();
+  const screen = document.getElementById('planScreen');
+  if (!screen || screen.querySelector('#kaseraPreAuthWebLink')) return;
+
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const baseUrl = (Kasera.WEB_URL || 'https://kasera-web-iota.vercel.app').replace(/\/$/, '');
+
+  const wrap = document.createElement('div');
+  wrap.id = 'kaseraPreAuthWebLink';
+  wrap.className = 'kasera-preauth-web';
+  wrap.setAttribute('data-no-i18n', 'true');
+  wrap.innerHTML = `
+    <a href="${baseUrl}" target="_blank" rel="noopener noreferrer">
+      ${isEn ? 'Visit Official Kasera Website ↗' : 'Lihat Website Resmi Kasera ↗'}
+    </a>
+  `;
+  screen.appendChild(wrap);
+};
+
+(function () {
+  const prevRender = Kasera.renderCurrentPage;
+  Kasera.renderCurrentPage = function () {
+    prevRender.apply(this, arguments);
+    Kasera.injectSettingsWebCard();
+  };
+
+  const prevShowPreAuth = Kasera.showPreAuthScreen;
+  Kasera.showPreAuthScreen = function (screenId) {
+    prevShowPreAuth.apply(this, arguments);
+    if (screenId === 'planScreen') Kasera.injectPreAuthWebLink();
   };
 })();

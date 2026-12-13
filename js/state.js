@@ -11,7 +11,7 @@ Kasera.ZERO_MIGRATION_KEY = 'kasera_zero_start_v1';
   const origGetInitialData = Kasera.getInitialData;
   Kasera.getInitialData = function () {
     const base = typeof origGetInitialData === 'function' ? origGetInitialData() : {};
-    const ownerName = base.profile?.ownerName || 'Habib';
+    const ownerName = base.profile?.ownerName || 'Sera';
     const ownerStaff = Array.isArray(base.staff) && base.staff.length > 0
       ? [{ ...base.staff[0], salary: 0 }]
       : [{ id: 'stf-owner', name: ownerName, role: 'Pemilik', access: 'Akses Penuh', salary: 0 }];
