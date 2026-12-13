@@ -18,10 +18,7 @@ module.exports = async function handler(req, res) {
     }
 
     const model = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
-    const isVertexKey = apiKey.startsWith('AQ.');
-    const url = isVertexKey
-      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`
-      : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
     const payload = {
       contents: [{ role: 'user', parts: [{ text: question }] }]
@@ -33,7 +30,10 @@ module.exports = async function handler(req, res) {
 
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
       body: JSON.stringify(payload)
     });
 
