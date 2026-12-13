@@ -2371,3 +2371,107 @@ Kasera.injectToolsAndFaqUI = function () {
     Kasera.injectToolsAndFaqUI();
   };
 })();
+
+/* =========================================================
+   INTEGRASI SERA AI VIA VERCEL SERVERLESS PROXY (/api/sera)
+   ========================================================= */
+
+Kasera.formatAiMarkdown = function (text) {
+  return Kasera.escapeHtml(text || '')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br/>');
+};
+
+Kasera.getOfflineAiReply = function (question) {
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const sum = Kasera.getSummary();
+  const low = String(question || '').toLowerCase();
+
+  if (isEn) {
+    if (low.includes('profit') || low.includes('laba') || low.includes('untung')) {
+      return `Your net profit this month is <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (${sum.marginPct}% margin), after business costs &amp; depreciation of ${Kasera.formatRp(sum.totalPenyusutan)} and separated from personal withdrawals of ${Kasera.formatRp(sum.totalAmbilPribadi)}.`;
+    }
+    if (low.includes('depr') || low.includes('equip') || low.includes('alat') || low.includes('susut')) {
+      return `Total equipment depreciation this month is <strong>${Kasera.formatRp(sum.totalPenyusutan)}</strong> across ${Kasera.state.data.equipment.length} assets.`;
+    }
+    if (low.includes('stock') || low.includes('stok')) {
+      return sum.lowStockItems.length
+        ? `${sum.lowStockItems.length} items are running low: <strong>${sum.lowStockItems.map((s) => `${s.name} (${s.qty} ${s.unit})`).join(', ')}</strong>. Consider restocking soon.`
+        : 'All inventory stock levels look safe today.';
+    }
+    if (low.includes('kur') || low.includes('loan') || low.includes('pinjam')) {
+      return `Your KUR readiness score is <strong>${sum.kurScore}/100</strong> with an estimated safe credit limit of <strong>${Kasera.formatRp(sum.plafonAman)}</strong>.`;
+    }
+    return `<strong>Sera AI</strong> summary: Total Cash &amp; Bank is <strong>${Kasera.formatRp(sum.totalKasBank)}</strong> with Net Profit of <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (${sum.marginPct}% margin).`;
+  }
+
+  if (low.includes('laba') || low.includes('untung')) {
+    return `Laba bersih bulan ini sebesar <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (margin ${sum.marginPct}%), sudah dipotong biaya usaha &amp; penyusutan alat ${Kasera.formatRp(sum.totalPenyusutan)} dan dipisah dari uang pribadi ${Kasera.formatRp(sum.totalAmbilPribadi)}.`;
+  }
+  if (low.includes('susut') || low.includes('alat')) {
+    return `Total penyusutan peralatan usahamu bulan ini adalah <strong>${Kasera.formatRp(sum.totalPenyusutan)}</strong> dari ${Kasera.state.data.equipment.length} aset. Kamu bisa ubah persennya di menu Stok &amp; Peralatan.`;
+  }
+  if (low.includes('stok')) {
+    return sum.lowStockItems.length
+      ? `Ada ${sum.lowStockItems.length} barang menipis: <strong>${sum.lowStockItems.map((s) => `${s.name} (${s.qty} ${s.unit})`).join(', ')}</strong>. Sebaiknya segera restok.`
+      : 'Semua stok barang dagang dalam kondisi aman hari ini.';
+  }
+  if (low.includes('kur') || low.includes('pinjam')) {
+    return `Skor kesiapan KUR usahamu saat ini <strong>${sum.kurScore}/100</strong> dengan simulasi plafon aman sekitar <strong>${Kasera.formatRp(sum.plafonAman)}</strong>. Rutin catat kas dan tagih ${sum.overdueSales.length} faktur jatuh tempo agar skor makin tinggi.`;
+  }
+  return `Ringkasan dari <strong>Sera AI</strong>: Total Kas &amp; Bank saat ini <strong>${Kasera.formatRp(sum.totalKasBank)}</strong> dengan Laba Bersih <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (margin ${sum.marginPct}%).`;
+};
+
+Kasera.askAi = async function (question) {
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const sum = Kasera.getSummary();
+  const bizName = Kasera.state?.data?.profile?.businessName || 'UMKM';
+
+  Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
+  Kasera.state.aiMessages.push({ sender: 'user', text: Kasera.escapeHtml(question) });
+  Kasera.state.aiMessages.push({
+    sender: 'bot',
+    isTyping: true,
+    text: '<span class="ai-typing-dots"><span></span><span></span><span></span></span>'
+  });
+  Kasera.renderAiChatBox();
+
+  const systemPrompt = `Kamu adalah Sera AI, asisten keuangan UMKM di aplikasi Kasera untuk usaha "${bizName}".
+Jawab singkat, ramah, praktis (maksimal 3-4 kalimat) dalam bahasa ${isEn ? 'Inggris' : 'Indonesia'}.
+Data keuangan usaha saat ini:
+- Total Kas & Bank: ${Kasera.formatRp(sum.totalKasBank)} (Tunai: ${Kasera.formatRp(sum.saldoTunai)}, QRIS/Bank: ${Kasera.formatRp(sum.saldoQRIS)})
+- Pemasukan: ${Kasera.formatRp(sum.totalMasuk)}, Pengeluaran: ${Kasera.formatRp(sum.totalKeluarAll)}
+- Laba Bersih: ${Kasera.formatRp(sum.untungBersih)} (Margin ${sum.marginPct}%)
+- Ambil Uang Pribadi: ${Kasera.formatRp(sum.totalAmbilPribadi)}
+- Piutang: ${Kasera.formatRp(sum.totalPiutang)}, Utang: ${Kasera.formatRp(sum.totalUtang)}
+- Skor Kesiapan KUR: ${sum.kurScore}/100 (Estimasi plafon aman: ${Kasera.formatRp(sum.plafonAman)})`;
+
+  try {
+    const res = await fetch('/api/sera', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, systemPrompt })
+    });
+
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      throw new Error(`Proxy /api/sera tidak aktif (HTTP ${res.status})`);
+    }
+
+    const json = await res.json();
+    if (!res.ok || !json.reply) {
+      throw new Error(json?.error || `HTTP ${res.status}`);
+    }
+
+    Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
+    Kasera.state.aiMessages.push({ sender: 'bot', text: Kasera.formatAiMarkdown(json.reply) });
+    Kasera.renderAiChatBox();
+    Kasera.playSound('success');
+  } catch (err) {
+    console.warn('[Kasera Sera AI] Fallback ke mode offline:', err.message);
+    Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
+    Kasera.state.aiMessages.push({ sender: 'bot', text: Kasera.getOfflineAiReply(question) });
+    Kasera.renderAiChatBox();
+    Kasera.playSound('success');
+  }
+};
