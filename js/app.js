@@ -2475,3 +2475,455 @@ Data keuangan usaha saat ini:
     Kasera.playSound('success');
   }
 };
+
+/* =========================================================
+   PILIHAN PAKET KASERA PRO (RINGKAS & TERPUSAT DI MODAL)
+   ========================================================= */
+
+Kasera.PRO_PLANS = {
+  mingguan: {
+    key: 'mingguan',
+    label: 'Mingguan',
+    labelEn: 'Weekly',
+    price: 9000,
+    unit: '/minggu',
+    unitEn: '/week',
+    days: 7,
+    badge: 'Fleksibel',
+    badgeEn: 'Flexible',
+    note: '~Rp 1.286/hari',
+    noteEn: '~Rp 1,286/day'
+  },
+  bulanan: {
+    key: 'bulanan',
+    label: 'Bulanan',
+    labelEn: 'Monthly',
+    price: 25000,
+    unit: '/bulan',
+    unitEn: '/month',
+    days: 30,
+    badge: 'Populer',
+    badgeEn: 'Popular',
+    note: 'Hemat 30,6% vs mingguan',
+    noteEn: 'Save 30.6% vs weekly'
+  },
+  tahunan: {
+    key: 'tahunan',
+    label: 'Tahunan',
+    labelEn: 'Yearly',
+    price: 250000,
+    unit: '/tahun',
+    unitEn: '/year',
+    days: 365,
+    badge: 'Hemat 2 Bln',
+    badgeEn: 'Save 2 Mos',
+    note: 'Rp 20.833/bln • Hemat 50 rb',
+    noteEn: 'Rp 20,833/mo • Save 50k'
+  }
+};
+
+Kasera.ensureProCycleStyle = function () {
+  if (document.getElementById('kaseraProCycleStyle')) return;
+  const style = document.createElement('style');
+  style.id = 'kaseraProCycleStyle';
+  style.textContent = `
+    .pro-cycle-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
+    .pro-cycle-card {
+      position:relative; border:1.5px solid #E2E8F0; background:#FFFFFF; border-radius:14px;
+      padding:10px 6px; text-align:center; cursor:pointer; transition:all .18s ease; font-family:inherit;
+    }
+    .pro-cycle-card.active {
+      border-color:#2563EB; background:#EFF6FF; box-shadow:0 4px 12px rgba(37,99,235,.14);
+    }
+    .pro-cycle-badge {
+      display:inline-block; font-size:9.5px; font-weight:700; padding:2px 6px; border-radius:999px;
+      background:#E2E8F0; color:#334155; margin-bottom:5px; white-space:nowrap;
+    }
+    .pro-cycle-card.active .pro-cycle-badge { background:#2563EB; color:#FFFFFF; }
+    .pro-cycle-name { font-size:12px; font-weight:700; color:#0F172A; }
+    .pro-cycle-price { font-size:13px; font-weight:800; color:#2563EB; margin-top:3px; }
+    .pro-cycle-unit { font-size:10px; color:#64748B; }
+    .pro-cycle-note { font-size:9.5px; color:#059669; font-weight:600; margin-top:4px; line-height:1.25; }
+
+    .pro-cycle-pills { display:flex; gap:6px; margin:10px 0 6px; }
+    .pro-cycle-pill {
+      flex:1; border:1.5px solid #CBD5E1; background:#FFFFFF; color:#334155; border-radius:10px;
+      padding:6px 4px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .15s ease;
+    }
+    .pro-cycle-pill.active { border-color:#2563EB; background:#2563EB; color:#FFFFFF; }
+    .pro-cycle-preview { text-align:center; font-size:11.5px; font-weight:600; color:#059669; margin:4px 0 10px; }
+
+    .kasera-pro-bar {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:13px 14px; border-radius:16px; margin:12px 0; cursor:pointer;
+      background:linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%);
+      border:1.5px solid #BFDBFE; box-shadow:0 2px 8px rgba(37,99,235,.06);
+      transition:transform .15s ease, box-shadow .15s ease;
+    }
+    .kasera-pro-bar:active { transform:scale(.99); }
+    .kasera-pro-bar.is-pro {
+      background:linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 100%);
+      border-color:#A7F3D0;
+    }
+    .kasera-pro-bar-left { display:flex; align-items:center; gap:10px; min-width:0; }
+    .kasera-pro-bar-icon {
+      width:36px; height:36px; border-radius:11px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-size:16px;
+      background:#2563EB; color:#FFFFFF; font-weight:800;
+    }
+    .kasera-pro-bar.is-pro .kasera-pro-bar-icon { background:#059669; }
+    .kasera-pro-bar-title { font-size:13px; font-weight:800; color:#0F172A; line-height:1.2; }
+    .kasera-pro-bar-sub {
+      font-size:11px; color:#475569; margin-top:2px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .kasera-pro-bar-cta {
+      flex-shrink:0; border:none; border-radius:999px; padding:7px 12px;
+      font-size:11.5px; font-weight:700; cursor:pointer; font-family:inherit;
+      background:#2563EB; color:#FFFFFF;
+    }
+    .kasera-pro-bar.is-pro .kasera-pro-bar-cta { background:#FFFFFF; color:#059669; border:1px solid #A7F3D0; }
+
+    .kasera-home-badge-clickable { cursor:pointer !important; transition:transform .15s ease, opacity .15s ease; }
+    .kasera-home-badge-clickable:active { transform:scale(.96); opacity:.85; }
+    .kasera-demo-downgrade {
+      display:block; width:100%; margin-top:8px; padding:6px; border:none; background:transparent;
+      color:#64748B; font-size:11.5px; font-weight:600; cursor:pointer; text-decoration:underline; font-family:inherit;
+    }
+  `;
+  document.head.appendChild(style);
+};
+
+Kasera.getProCycle = function () {
+  const saved = Kasera.state?.data?.proBillingCycle;
+  return Kasera.PRO_PLANS[saved] ? saved : 'bulanan';
+};
+
+Kasera.getProRemainingDays = function () {
+  const endsAt = Kasera.state?.data?.proTrialEndsAt;
+  if (!endsAt) return null;
+  const diff = endsAt - Date.now();
+  return diff > 0 ? Math.ceil(diff / (24 * 60 * 60 * 1000)) : 0;
+};
+
+Kasera.openManageProModal = function (event) {
+  if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+  Kasera.playSound('tap');
+  Kasera.openProModal();
+
+  const desc = document.getElementById('proFeatureDesc');
+  if (!desc) return;
+
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const isPro = typeof Kasera.isProActive === 'function' && Kasera.isProActive();
+  const activePlan = Kasera.PRO_PLANS[Kasera.getProCycle()];
+  const daysLeft = Kasera.getProRemainingDays();
+
+  if (isPro) {
+    desc.textContent = isEn
+      ? `Active plan: Kasera Pro ${activePlan.labelEn}${daysLeft ? ` (${daysLeft} days left)` : ''}. Switch billing cycle anytime.`
+      : `Paket aktif: Kasera Pro ${activePlan.label}${daysLeft ? ` (${daysLeft} hari tersisa)` : ''}. Ganti siklus langganan kapan saja.`;
+  } else {
+    desc.textContent = isEn
+      ? 'Unlock AI Receipt Scan (OCR), KUR-ready PDF/Excel export, 1-click WA reminders, and Cashier PIN Privacy.'
+      : 'Buka Scan Nota AI (OCR), Ekspor PDF/Excel siap KUR, pengingat WA 1-klik, dan Mode Privasi Kasir ber-PIN.';
+  }
+};
+
+Kasera.selectProCycle = function (cycleKey, event) {
+  if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+  if (!Kasera.PRO_PLANS[cycleKey]) return;
+
+  if (Kasera.state?.data) {
+    Kasera.state.data.proBillingCycle = cycleKey;
+    Kasera.saveState();
+  }
+  Kasera.playSound('tap');
+  Kasera.renderProModalPlans();
+  Kasera.injectPlanScreenCycles();
+  Kasera.updatePlanChip();
+
+  if (Kasera.state?.currentTab === 'pengaturan') {
+    const existing = document.getElementById('kaseraSettingsProCard');
+    if (existing) existing.remove();
+    Kasera.injectSettingsProCard();
+  }
+};
+
+Kasera.downgradeToFreeDemo = function () {
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  if (!Kasera.state?.data) return;
+  Kasera.state.data.isPro = false;
+  Kasera.state.data.proTrialEndsAt = null;
+  Kasera.addAuditLog('Beralih ke Paket Kasera Gratis (Mode Demo)');
+  Kasera.saveState();
+  Kasera.closeModal('proModal');
+  Kasera.renderCurrentPage();
+  Kasera.updatePlanChip();
+  Kasera.showToast(isEn ? 'Switched back to Free Plan.' : 'Kembali ke Paket Kasera Gratis.');
+};
+
+Kasera.renderProModalPlans = function () {
+  Kasera.ensureProCycleStyle();
+  const desc = document.getElementById('proFeatureDesc');
+  if (!desc) return;
+
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const current = Kasera.getProCycle();
+  const activePlan = Kasera.PRO_PLANS[current];
+  const isPro = typeof Kasera.isProActive === 'function' && Kasera.isProActive();
+
+  let wrap = document.getElementById('kaseraProModalPlans');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.id = 'kaseraProModalPlans';
+    wrap.setAttribute('data-no-i18n', 'true');
+    desc.insertAdjacentElement('afterend', wrap);
+  }
+
+  wrap.innerHTML = `
+    <div style="font-size:12px; font-weight:700; color:#0F172A; margin-top:10px;">
+      ${isEn ? 'Choose Kasera Pro Billing Plan:' : 'Pilih Siklus Langganan Kasera Pro:'}
+    </div>
+    <div class="pro-cycle-grid">
+      ${Object.values(Kasera.PRO_PLANS).map((p) => `
+        <button type="button" class="pro-cycle-card ${p.key === current ? 'active' : ''}" onclick="Kasera.selectProCycle('${p.key}', event)">
+          <span class="pro-cycle-badge">${isEn ? p.badgeEn : p.badge}</span>
+          <div class="pro-cycle-name">${isEn ? p.labelEn : p.label}</div>
+          <div class="pro-cycle-price">${Kasera.formatRp(p.price)}</div>
+          <div class="pro-cycle-unit">${isEn ? p.unitEn : p.unit}</div>
+          <div class="pro-cycle-note">${isEn ? p.noteEn : p.note}</div>
+        </button>
+      `).join('')}
+    </div>
+  `;
+
+  const proModal = document.getElementById('proModal');
+  const ctaBtn = proModal?.querySelector('[onclick*="activateProTrial"]');
+  if (ctaBtn) {
+    ctaBtn.textContent = isPro
+      ? (isEn ? `Use Pro ${activePlan.labelEn} (${Kasera.formatRp(activePlan.price)})` : `Pakai Pro ${activePlan.label} (${Kasera.formatRp(activePlan.price)})`)
+      : (isEn ? `Activate Pro ${activePlan.labelEn} (${Kasera.formatRp(activePlan.price)})` : `Aktifkan Pro ${activePlan.label} (${Kasera.formatRp(activePlan.price)})`);
+
+    let downgradeBtn = document.getElementById('kaseraDemoDowngradeBtn');
+    if (isPro) {
+      if (!downgradeBtn) {
+        downgradeBtn = document.createElement('button');
+        downgradeBtn.id = 'kaseraDemoDowngradeBtn';
+        downgradeBtn.type = 'button';
+        downgradeBtn.className = 'kasera-demo-downgrade';
+        downgradeBtn.setAttribute('data-no-i18n', 'true');
+        downgradeBtn.onclick = Kasera.downgradeToFreeDemo;
+        ctaBtn.insertAdjacentElement('afterend', downgradeBtn);
+      }
+      downgradeBtn.textContent = isEn ? 'Switch back to Free Plan (Demo)' : 'Kembali ke Paket Gratis (Mode Demo)';
+    } else if (downgradeBtn) {
+      downgradeBtn.remove();
+    }
+  }
+};
+
+Kasera.injectPlanScreenCycles = function () {
+  Kasera.ensureProCycleStyle();
+  const screen = document.getElementById('planScreen');
+  if (!screen) return;
+
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const current = Kasera.getProCycle();
+  const activePlan = Kasera.PRO_PLANS[current];
+
+  const proCard = screen.querySelector('[onclick*="selectPlan(\'pro\')"], [onclick*="selectPlan(\\"pro\\")"]')?.closest('.plan-card')
+    || screen.querySelectorAll('.plan-card')[1];
+  if (!proCard) return;
+
+  const priceEl = proCard.querySelector('.plan-price, [class*="price"]')
+    || Array.from(proCard.querySelectorAll('div, p, h3, h4')).find((el) =>
+      !el.closest('#kaseraPlanScreenCycles') && /^\s*Rp\s*[\d.,]+/i.test(el.textContent || '')
+    );
+
+  if (priceEl) {
+    priceEl.setAttribute('data-no-i18n', 'true');
+    const unitLabel = (isEn ? activePlan.unitEn : activePlan.unit).replace('/', '/ ');
+    const unitSpan = priceEl.querySelector('span, small');
+    if (unitSpan) {
+      const textNode = Array.from(priceEl.childNodes).find((n) => n.nodeType === 3 && n.nodeValue.trim());
+      if (textNode) {
+        textNode.nodeValue = `${Kasera.formatRp(activePlan.price)} `;
+      } else {
+        priceEl.insertBefore(document.createTextNode(`${Kasera.formatRp(activePlan.price)} `), unitSpan);
+      }
+      unitSpan.textContent = unitLabel;
+    } else {
+      priceEl.innerHTML = `${Kasera.formatRp(activePlan.price)} <span style="font-size:0.55em; font-weight:500; color:#64748B;">${unitLabel}</span>`;
+    }
+  }
+
+  let box = document.getElementById('kaseraPlanScreenCycles');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'kaseraPlanScreenCycles';
+    box.setAttribute('data-no-i18n', 'true');
+    const proBtn = proCard.querySelector('button');
+    if (proBtn && proBtn.parentNode === proCard) {
+      proCard.insertBefore(box, proBtn);
+    } else {
+      proCard.appendChild(box);
+    }
+  }
+
+  const benefitMap = {
+    mingguan: isEn ? '~Rp 1,286/day • Flexible short-term plan' : '~Rp 1.286/hari • Cocok untuk coba fleksibel',
+    bulanan: isEn ? 'Save 30.6% vs weekly • Most popular' : 'Hemat 30,6% vs mingguan • Paling populer',
+    tahunan: isEn ? 'Rp 20,833/mo • Save Rp 50k (2 mos free)' : 'Setara Rp 20.833/bln • Hemat Rp 50 rb'
+  };
+
+  box.innerHTML = `
+    <div class="pro-cycle-pills">
+      ${Object.values(Kasera.PRO_PLANS).map((p) => `
+        <button type="button" class="pro-cycle-pill ${p.key === current ? 'active' : ''}" onclick="Kasera.selectProCycle('${p.key}', event)">
+          ${isEn ? p.labelEn : p.label}
+        </button>
+      `).join('')}
+    </div>
+    <div class="pro-cycle-preview">${benefitMap[current]}</div>
+  `;
+};
+
+Kasera.injectSettingsProCard = function () {
+  Kasera.ensureProCycleStyle();
+  const container = document.getElementById('pageContainer');
+  if (!container || Kasera.state?.currentTab !== 'pengaturan') return;
+  if (container.querySelector('#kaseraSettingsProCard')) return;
+
+  const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+  const activePlan = Kasera.PRO_PLANS[Kasera.getProCycle()];
+  const isPro = typeof Kasera.isProActive === 'function' && Kasera.isProActive();
+  const daysLeft = Kasera.getProRemainingDays();
+
+  const bar = document.createElement('div');
+  bar.id = 'kaseraSettingsProCard';
+  bar.className = `kasera-pro-bar ${isPro ? 'is-pro' : ''}`;
+  bar.setAttribute('data-no-i18n', 'true');
+  bar.onclick = Kasera.openManageProModal;
+  bar.innerHTML = `
+    <div class="kasera-pro-bar-left">
+      <div class="kasera-pro-bar-icon">${isPro ? '★' : '✦'}</div>
+      <div style="min-width:0;">
+        <div class="kasera-pro-bar-title">
+          ${isPro
+            ? `Kasera Pro ${isEn ? activePlan.labelEn : activePlan.label}`
+            : (isEn ? 'Kasera Free Plan' : 'Paket Kasera Gratis')}
+        </div>
+        <div class="kasera-pro-bar-sub">
+          ${isPro
+            ? (isEn
+                ? `Active${daysLeft ? ` • ${daysLeft} days left` : ''} • ${Kasera.formatRp(activePlan.price)}${activePlan.unitEn}`
+                : `Aktif${daysLeft ? ` • ${daysLeft} hari tersisa` : ''} • ${Kasera.formatRp(activePlan.price)}${activePlan.unit}`)
+            : (isEn ? 'Upgrade for AI Scan, KUR Export & PIN Lock' : 'Upgrade: Scan Nota AI, Laporan KUR & PIN Kasir')}
+        </div>
+      </div>
+    </div>
+    <button type="button" class="kasera-pro-bar-cta" onclick="Kasera.openManageProModal(event)">
+      ${isPro ? (isEn ? 'Manage →' : 'Kelola →') : (isEn ? 'Upgrade →' : 'Upgrade →')}
+    </button>
+  `;
+
+  // Sisipkan tepat di bawah kartu Profil Toko (atau sebelum kartu Tools Data sebagai fallback)
+  const profileAnchor = Array.from(container.querySelectorAll('[onclick*="Profile"], [onclick*="profile"], .card, .settings-card, .tools-data-card'))
+    .find((el) => /@[a-z0-9._-]+/i.test(el.textContent || ''));
+
+  if (profileAnchor && profileAnchor.parentNode) {
+    profileAnchor.insertAdjacentElement('afterend', bar);
+  } else {
+    const toolsCard = container.querySelector('#kaseraToolsCard');
+    if (toolsCard && toolsCard.parentNode) {
+      toolsCard.insertAdjacentElement('beforebegin', bar);
+    } else {
+      container.prepend(bar);
+    }
+  }
+};
+
+Kasera.bindHomePlanBadge = function () {
+  Kasera.ensureProCycleStyle();
+  const container = document.getElementById('pageContainer');
+  if (!container || Kasera.state?.currentTab !== 'beranda') return;
+
+  const badge = Array.from(container.querySelectorAll('span, div, button')).find((el) => {
+    if (el.children.length > 1) return false;
+    const txt = (el.textContent || '').trim();
+    return txt.length > 0 && txt.length <= 24 && /^(PRO|TRIAL|GRATIS|FREE)(\s|$|•|·)/i.test(txt);
+  });
+
+  if (badge && !badge.dataset.kaseraProBound) {
+    badge.dataset.kaseraProBound = '1';
+    badge.classList.add('kasera-home-badge-clickable');
+    badge.title = 'Kelola Paket Kasera Pro';
+    badge.addEventListener('click', Kasera.openManageProModal);
+  }
+};
+
+(function () {
+  const prevUpdateChip = Kasera.updatePlanChip;
+  Kasera.updatePlanChip = function () {
+    prevUpdateChip.apply(this, arguments);
+    const chip = document.getElementById('selectedPlanChip');
+    if (!chip || !Kasera.state?.data) return;
+    const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+    const plan = Kasera.PRO_PLANS[Kasera.getProCycle()];
+    if (Kasera.isProActive()) {
+      chip.textContent = isEn ? `Plan: Pro ${plan.labelEn} ▾` : `Paket: Pro ${plan.label} ▾`;
+    }
+  };
+
+  const prevSelectPlan = Kasera.selectPlan;
+  Kasera.selectPlan = function (planType) {
+    prevSelectPlan.apply(this, arguments);
+    if (planType === 'pro' && Kasera.state?.data) {
+      const plan = Kasera.PRO_PLANS[Kasera.getProCycle()];
+      Kasera.state.data.proBillingCycle = plan.key;
+      Kasera.state.data.proTrialEndsAt = Date.now() + plan.days * 24 * 60 * 60 * 1000;
+      Kasera.saveState();
+      Kasera.updatePlanChip();
+      Kasera.showToast(`Paket Kasera Pro ${plan.label} (${Kasera.formatRp(plan.price)}${plan.unit}) dipilih.`);
+    }
+  };
+
+  const prevOpenProModal = Kasera.openProModal;
+  Kasera.openProModal = function () {
+    prevOpenProModal.apply(this, arguments);
+    Kasera.renderProModalPlans();
+  };
+
+  Kasera.activateProTrial = function () {
+    const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
+    const plan = Kasera.PRO_PLANS[Kasera.getProCycle()];
+    Kasera.state.data.isPro = true;
+    Kasera.state.data.proBillingCycle = plan.key;
+    Kasera.state.data.proTrialEndsAt = Date.now() + plan.days * 24 * 60 * 60 * 1000;
+    Kasera.addAuditLog(`Mengaktifkan Kasera Pro ${plan.label} (${Kasera.formatRp(plan.price)}${plan.unit})`);
+    Kasera.saveState();
+    Kasera.closeModal('proModal');
+    Kasera.renderCurrentPage();
+    Kasera.updatePlanChip();
+    Kasera.playSound('success');
+    Kasera.showToast(
+      isEn
+        ? `Kasera Pro ${plan.labelEn} (${Kasera.formatRp(plan.price)}) is active!`
+        : `Kasera Pro ${plan.label} (${Kasera.formatRp(plan.price)}${plan.unit}) aktif!`
+    );
+  };
+
+  const prevShowPreAuth = Kasera.showPreAuthScreen;
+  Kasera.showPreAuthScreen = function (screenId) {
+    prevShowPreAuth.apply(this, arguments);
+    if (screenId === 'planScreen') Kasera.injectPlanScreenCycles();
+  };
+
+  const prevRender = Kasera.renderCurrentPage;
+  Kasera.renderCurrentPage = function () {
+    prevRender.apply(this, arguments);
+    Kasera.injectSettingsProCard();
+    Kasera.bindHomePlanBadge();
+  };
+})();
