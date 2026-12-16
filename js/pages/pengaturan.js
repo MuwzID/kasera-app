@@ -80,14 +80,14 @@ Kasera.pages.renderLainnya = function () {
       </button>
     </div>
 
-    <!-- Daftar Artikel Edukasi Keuangan (Service & Educate) -->
+    <!-- Daftar Artikel Edukasi Keuangan (Educate) -->
     <div class="card">
       <div class="section-head">
         <div>
           <span class="section-title inline-title-ico">${Kasera.icon('buku', 19)} Edukasi Keuangan UMKM</span>
           <div style="font-size:11px; color:var(--slate-500); margin-top:2px;">Bacaan singkat atur kas &amp; akuntansi santai</div>
         </div>
-        <span class="badge badge-blue">Service &amp; Educate</span>
+        <span class="badge badge-blue">Educate</span>
       </div>
 
       <div class="edu-scroll">

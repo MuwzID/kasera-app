@@ -222,14 +222,14 @@ Kasera.pages.renderBeranda = function () {
       </div>
     </div>
 
-    <!-- Edukasi Keuangan UMKM (Service & Educate) -->
+    <!-- Edukasi Keuangan UMKM (Educate) -->
     <div class="card">
       <div class="section-head">
         <div>
           <span class="section-title inline-title-ico">${Kasera.icon('buku', 19)} Edukasi Keuangan UMKM</span>
           <div style="font-size:11px; color:var(--slate-500); margin-top:2px;">Belajar atur kas &amp; akuntansi santai</div>
         </div>
-        <span class="badge badge-blue">Service &amp; Educate</span>
+        <span class="badge badge-blue">Educate</span>
       </div>
 
       <div class="edu-scroll">
