@@ -2482,6 +2482,19 @@ Ringkasan angka sistem saat ini:
    ========================================================= */
 
 Kasera.PRO_PLANS = {
+  mingguan: {
+    key: 'mingguan',
+    label: 'Mingguan',
+    labelEn: 'Weekly',
+    price: 9000,
+    unit: '/minggu',
+    unitEn: '/week',
+    days: 7,
+    badge: 'Fleksibel',
+    badgeEn: 'Flexible',
+    note: '~Rp 1.286/hari',
+    noteEn: '~Rp 1,286/day'
+  },
   bulanan: {
     key: 'bulanan',
     label: 'Bulanan',
@@ -2490,10 +2503,10 @@ Kasera.PRO_PLANS = {
     unit: '/bulan',
     unitEn: '/month',
     days: 30,
-    badge: 'Fokus Utama',
-    badgeEn: 'Recommended',
-    note: 'Kuota 100 chat Sera AI/bln',
-    noteEn: '100 Sera AI chats/mo'
+    badge: 'Populer',
+    badgeEn: 'Popular',
+    note: 'Hemat 30,6% vs mingguan',
+    noteEn: 'Save 30.6% vs weekly'
   },
   tahunan: {
     key: 'tahunan',
@@ -2507,7 +2520,29 @@ Kasera.PRO_PLANS = {
     badgeEn: 'Save 2 Mos',
     note: 'Rp 20.833/bln • Hemat 50 rb',
     noteEn: 'Rp 20,833/mo • Save 50k'
+  },
+  community: {
+    key: 'community',
+    label: 'Pro + Community',
+    labelEn: 'Pro + Community',
+    price: 40000,
+    unit: '/bulan',
+    unitEn: '/month',
+    days: 30,
+    badge: 'Bundel',
+    badgeEn: 'Bundle',
+    note: 'Pro + Grup & Klinik UMKM',
+    noteEn: 'Pro + UMKM Group & Clinic'
   }
+};
+
+Kasera.openCommunityPlan = function () {
+  if (Kasera.state?.data) {
+    Kasera.state.data.proBillingCycle = 'community';
+    Kasera.saveState();
+  }
+  Kasera.openProModal('Bundel Pro + Community');
+  Kasera.renderProModalPlans();
 };
 
 Kasera.ensureProCycleStyle = function () {
@@ -2515,10 +2550,10 @@ Kasera.ensureProCycleStyle = function () {
   const style = document.createElement('style');
   style.id = 'kaseraProCycleStyle';
   style.textContent = `
-    .pro-cycle-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:12px 0; }
+    .pro-cycle-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0; }
     .pro-cycle-card {
       position:relative; border:1.5px solid #E2E8F0; background:#FFFFFF; border-radius:14px;
-      padding:10px 6px; text-align:center; cursor:pointer; transition:all .18s ease; font-family:inherit;
+      padding:10px 8px; text-align:center; cursor:pointer; transition:all .18s ease; font-family:inherit;
     }
     .pro-cycle-card.active {
       border-color:#2563EB; background:#EFF6FF; box-shadow:0 4px 12px rgba(37,99,235,.14);
@@ -2533,9 +2568,9 @@ Kasera.ensureProCycleStyle = function () {
     .pro-cycle-unit { font-size:10px; color:#64748B; }
     .pro-cycle-note { font-size:9.5px; color:#059669; font-weight:600; margin-top:4px; line-height:1.25; }
 
-    .pro-cycle-pills { display:flex; gap:6px; margin:10px 0 6px; }
+    .pro-cycle-pills { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin:10px 0 6px; }
     .pro-cycle-pill {
-      flex:1; border:1.5px solid #CBD5E1; background:#FFFFFF; color:#334155; border-radius:10px;
+      border:1.5px solid #CBD5E1; background:#FFFFFF; color:#334155; border-radius:10px;
       padding:6px 4px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .15s ease;
     }
     .pro-cycle-pill.active { border-color:#2563EB; background:#2563EB; color:#FFFFFF; }
@@ -2761,8 +2796,10 @@ Kasera.injectPlanScreenCycles = function () {
   }
 
   const benefitMap = {
-    bulanan: isEn ? 'Rp 25,000/mo • Includes 100 Sera AI chats/mo' : 'Rp 25.000/bln • Kuota 100 chat Sera AI/bln',
-    tahunan: isEn ? 'Rp 20,833/mo • Save Rp 50k (2 mos free)' : 'Setara Rp 20.833/bln • Hemat Rp 50 rb'
+    mingguan: isEn ? '~Rp 1,286/day • Flexible short-term plan' : '~Rp 1.286/hari • Cocok untuk coba fleksibel',
+    bulanan: isEn ? 'Save 30.6% vs weekly • Most popular' : 'Hemat 30,6% vs mingguan • Paling populer',
+    tahunan: isEn ? 'Rp 20,833/mo • Save Rp 50k (2 mos free)' : 'Setara Rp 20.833/bln • Hemat Rp 50 rb',
+    community: isEn ? 'All Pro features + UMKM Community' : 'Semua fitur Pro + Grup'
   };
 
   box.innerHTML = `

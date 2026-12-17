@@ -223,7 +223,7 @@ Kasera.pages.renderBeranda = function () {
     </div>
 
     <!-- Edukasi Keuangan UMKM (Educate) -->
-    <div class="card">
+    <div class="card" style="margin-bottom: 14px;">
       <div class="section-head">
         <div>
           <span class="section-title inline-title-ico">${Kasera.icon('buku', 19)} Edukasi Keuangan UMKM</span>
@@ -244,6 +244,38 @@ Kasera.pages.renderBeranda = function () {
           </button>
         `).join('')}
       </div>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, #EFF6FF 0%, #FFFBEB 100%); border-color: #BFDBFE;">
+      <div class="section-head">
+        <div>
+          <span class="section-title inline-title-ico">${Kasera.icon('tim', 19)} Kasera Community</span>
+          <div style="font-size:11px; color:var(--slate-500); margin-top:2px;">Pendampingan &amp; jejaring sesama pelaku UMKM</div>
+        </div>
+        <span class="badge-pro">PRO + COMMUNITY</span>
+      </div>
+
+      <div class="list-stack" style="gap:7px; font-size:12px; color:var(--navy-700); margin-bottom:12px;">
+        <div class="inline-title-ico">${Kasera.icon('centang', 15)} Semua fitur penuh <strong>Kasera Pro</strong> (Scan Nota, PDF/Excel, Sera AI).</div>
+        <div class="inline-title-ico">${Kasera.icon('centang', 15)} Akses grup diskusi &amp; sharing sesama pemilik usaha mikro.</div>
+        <div class="inline-title-ico">${Kasera.icon('centang', 15)} Sesi <strong>Klinik Pembukuan Santai</strong> &amp; tanya jawab rutin bareng tim.</div>
+      </div>
+
+      ${proActive && typeof Kasera.getProCycle === 'function' && Kasera.getProCycle() === 'community' ? `
+        <a
+          class="btn btn-primary btn-sm btn-block inline-title-ico"
+          style="justify-content:center; text-decoration:none;"
+          href="https://wa.me/6285727282287?text=Halo%20Tim%20Kasera,%20saya%20anggota%20Paket%20Pro%20%2B%20Community%20ingin%20gabung%20grup%20komunitas"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ${Kasera.icon('chat', 15)} Masuk Grup Komunitas UMKM
+        </a>
+      ` : `
+        <button type="button" class="btn btn-primary btn-sm btn-block" onclick="Kasera.openCommunityPlan()">
+          Aktifkan Bundel Pro + Community • Rp 40.000/bln
+        </button>
+      `}
     </div>
   `;
 };
