@@ -1401,7 +1401,7 @@ Kasera.payStaffSalary = function (id) {
 };
 
 Kasera.handleExportPDF = function () {
-  if (!Kasera.isProActive()) return Kasera.openProModal('Ekspor Laporan PDF Siap KUR');
+  if (!Kasera.isProActive()) return Kasera.openProModal('Ekspor Laporan Laba Rugi PDF');
   window.print();
 };
 
@@ -1477,8 +1477,8 @@ Kasera.setLanguage = function (lang) {
 
   if (Kasera.state?.aiMessages?.length === 1 && Kasera.state.aiMessages[0].sender === 'bot') {
     Kasera.state.aiMessages[0].text = next === 'en'
-      ? 'Hi! I\'m <strong>Sera AI</strong>, your Kasera finance assistant. Ask anything about net profit, equipment depreciation, low stock, or KUR loan readiness.'
-      : 'Halo! Aku <strong>Sera AI</strong>, asisten keuangan Kasera. Tanya apa saja soal laba bersih, penyusutan alat, stok menipis, atau kesiapan KUR usahamu.';
+      ? 'Hi! I\'m <strong>Sera AI</strong>, your Kasera finance assistant. Ask anything about net profit, equipment depreciation, low stock, or bookkeeping readiness.'
+      : 'Halo! Aku <strong>Sera AI</strong>, asisten keuangan Kasera. Tanya apa saja soal laba bersih, penyusutan alat, stok menipis, atau kerapian administrasi usahamu.';
   }
 
   if (Kasera.state?.isLoggedIn) {
@@ -1595,8 +1595,8 @@ Kasera.I18N_EXACT = {
   'Barang Dagang': 'Inventory',
   'Peralatan Usaha': 'Business Equipment',
   'Laba Rugi': 'Profit & Loss',
-  'Skor Kesiapan KUR': 'KUR Loan Readiness',
-  'Skor KUR': 'KUR Score',
+  'Indikator Internal Kesiapan Administrasi': 'Internal Bookkeeping Readiness',
+  'Kesiapan Admin': 'Admin Readiness',
   'Ekspor PDF': 'Export PDF',
   'Ekspor Excel': 'Export Excel',
   'Edukasi Keuangan': 'Finance Tips',
@@ -1830,7 +1830,7 @@ Kasera.OFFICIAL_LINKS = [
   {
     id: 'ig',
     label: 'Instagram',
-    url: 'https://instagram.com/kasera.app',
+    url: 'https://www.instagram.com/kaseraumkm.app/',
     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"></circle></svg>'
   },
   {
@@ -2399,8 +2399,8 @@ Kasera.getOfflineAiReply = function (question) {
         ? `${sum.lowStockItems.length} items are running low: <strong>${sum.lowStockItems.map((s) => `${s.name} (${s.qty} ${s.unit})`).join(', ')}</strong>. Consider restocking soon.`
         : 'All inventory stock levels look safe today.';
     }
-    if (low.includes('kur') || low.includes('loan') || low.includes('pinjam')) {
-      return `Your KUR readiness score is <strong>${sum.kurScore}/100</strong> with an estimated safe credit limit of <strong>${Kasera.formatRp(sum.plafonAman)}</strong>.`;
+    if (low.includes('kur') || low.includes('admin') || low.includes('loan') || low.includes('pinjam')) {
+      return `Your internal bookkeeping readiness score is <strong>${sum.kurScore}/100</strong>. Keep recording daily cash flow and follow up on ${sum.overdueSales.length} overdue invoices to keep your monthly reports clean.`;
     }
     return `<strong>Sera AI</strong> summary: Total Cash &amp; Bank is <strong>${Kasera.formatRp(sum.totalKasBank)}</strong> with Net Profit of <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (${sum.marginPct}% margin).`;
   }
@@ -2416,8 +2416,8 @@ Kasera.getOfflineAiReply = function (question) {
       ? `Ada ${sum.lowStockItems.length} barang menipis: <strong>${sum.lowStockItems.map((s) => `${s.name} (${s.qty} ${s.unit})`).join(', ')}</strong>. Sebaiknya segera restok.`
       : 'Semua stok barang dagang dalam kondisi aman hari ini.';
   }
-  if (low.includes('kur') || low.includes('pinjam')) {
-    return `Skor kesiapan KUR usahamu saat ini <strong>${sum.kurScore}/100</strong> dengan simulasi plafon aman sekitar <strong>${Kasera.formatRp(sum.plafonAman)}</strong>. Rutin catat kas dan tagih ${sum.overdueSales.length} faktur jatuh tempo agar skor makin tinggi.`;
+  if (low.includes('kur') || low.includes('admin') || low.includes('pinjam')) {
+    return `Indikator internal kerapian administrasi usahamu saat ini <strong>${sum.kurScore}/100</strong>. Rutin catat kas harian dan tagih ${sum.overdueSales.length} faktur jatuh tempo agar laporan bulanan makin rapi.`;
   }
   return `Ringkasan dari <strong>Sera AI</strong>: Total Kas &amp; Bank saat ini <strong>${Kasera.formatRp(sum.totalKasBank)}</strong> dengan Laba Bersih <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (margin ${sum.marginPct}%).`;
 };
@@ -2436,15 +2436,16 @@ Kasera.askAi = async function (question) {
   });
   Kasera.renderAiChatBox();
 
-  const systemPrompt = `Kamu adalah Sera AI, asisten keuangan UMKM di aplikasi Kasera untuk usaha "${bizName}".
+  const systemPrompt = `Kamu adalah Sera AI, asisten penjelas laporan keuangan UMKM di aplikasi Kasera untuk usaha "${bizName}".
 Jawab singkat, ramah, praktis (maksimal 3-4 kalimat) dalam bahasa ${isEn ? 'Inggris' : 'Indonesia'}.
-Data keuangan usaha saat ini:
+Aturan ketat: jelaskan HANYA berdasarkan angka hasil hitungan sistem di bawah ini, jangan mengarang angka baru, dan jangan menjanjikan persetujuan pinjaman/KUR atau menaksir plafon kredit bank.
+Ringkasan angka sistem saat ini:
 - Total Kas & Bank: ${Kasera.formatRp(sum.totalKasBank)} (Tunai: ${Kasera.formatRp(sum.saldoTunai)}, QRIS/Bank: ${Kasera.formatRp(sum.saldoQRIS)})
 - Pemasukan: ${Kasera.formatRp(sum.totalMasuk)}, Pengeluaran: ${Kasera.formatRp(sum.totalKeluarAll)}
 - Laba Bersih: ${Kasera.formatRp(sum.untungBersih)} (Margin ${sum.marginPct}%)
-- Ambil Uang Pribadi: ${Kasera.formatRp(sum.totalAmbilPribadi)}
+- Ambil Uang Pribadi (Prive): ${Kasera.formatRp(sum.totalAmbilPribadi)}
 - Piutang: ${Kasera.formatRp(sum.totalPiutang)}, Utang: ${Kasera.formatRp(sum.totalUtang)}
-- Skor Kesiapan KUR: ${sum.kurScore}/100 (Estimasi plafon aman: ${Kasera.formatRp(sum.plafonAman)})`;
+- Indikator Internal Kesiapan Administrasi: ${sum.kurScore}/100`;
 
   try {
     const res = await fetch('/api/sera', {
@@ -2481,19 +2482,6 @@ Data keuangan usaha saat ini:
    ========================================================= */
 
 Kasera.PRO_PLANS = {
-  mingguan: {
-    key: 'mingguan',
-    label: 'Mingguan',
-    labelEn: 'Weekly',
-    price: 9000,
-    unit: '/minggu',
-    unitEn: '/week',
-    days: 7,
-    badge: 'Fleksibel',
-    badgeEn: 'Flexible',
-    note: '~Rp 1.286/hari',
-    noteEn: '~Rp 1,286/day'
-  },
   bulanan: {
     key: 'bulanan',
     label: 'Bulanan',
@@ -2502,10 +2490,10 @@ Kasera.PRO_PLANS = {
     unit: '/bulan',
     unitEn: '/month',
     days: 30,
-    badge: 'Populer',
-    badgeEn: 'Popular',
-    note: 'Hemat 30,6% vs mingguan',
-    noteEn: 'Save 30.6% vs weekly'
+    badge: 'Fokus Utama',
+    badgeEn: 'Recommended',
+    note: 'Kuota 100 chat Sera AI/bln',
+    noteEn: '100 Sera AI chats/mo'
   },
   tahunan: {
     key: 'tahunan',
@@ -2527,7 +2515,7 @@ Kasera.ensureProCycleStyle = function () {
   const style = document.createElement('style');
   style.id = 'kaseraProCycleStyle';
   style.textContent = `
-    .pro-cycle-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
+    .pro-cycle-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:12px 0; }
     .pro-cycle-card {
       position:relative; border:1.5px solid #E2E8F0; background:#FFFFFF; border-radius:14px;
       padding:10px 6px; text-align:center; cursor:pointer; transition:all .18s ease; font-family:inherit;
@@ -2625,8 +2613,9 @@ Kasera.openManageProModal = function (event) {
       : `Paket aktif: Kasera Pro ${activePlan.label}${daysLeft ? ` (${daysLeft} hari tersisa)` : ''}. Ganti siklus langganan kapan saja.`;
   } else {
     desc.textContent = isEn
-      ? 'Unlock AI Receipt Scan (OCR), KUR-ready PDF/Excel export, 1-click WA reminders, and Cashier PIN Privacy.'
-      : 'Buka Scan Nota AI (OCR), Ekspor PDF/Excel siap KUR, pengingat WA 1-klik, dan Mode Privasi Kasir ber-PIN.';
+      desc.textContent = isEn
+      ? 'Unlock Local Receipt Scan (OCR), PDF/Excel report export, 1-click WA reminders, 100 Sera AI chats/mo, and PIN Privacy.'
+      : 'Buka Scan Nota Lokal (OCR), Ekspor Laporan PDF/Excel, pengingat WA 1-klik, kuota 100 chat Sera AI/bln, dan Mode Privasi PIN.';
   }
 };
 
@@ -2772,8 +2761,7 @@ Kasera.injectPlanScreenCycles = function () {
   }
 
   const benefitMap = {
-    mingguan: isEn ? '~Rp 1,286/day • Flexible short-term plan' : '~Rp 1.286/hari • Cocok untuk coba fleksibel',
-    bulanan: isEn ? 'Save 30.6% vs weekly • Most popular' : 'Hemat 30,6% vs mingguan • Paling populer',
+    bulanan: isEn ? 'Rp 25,000/mo • Includes 100 Sera AI chats/mo' : 'Rp 25.000/bln • Kuota 100 chat Sera AI/bln',
     tahunan: isEn ? 'Rp 20,833/mo • Save Rp 50k (2 mos free)' : 'Setara Rp 20.833/bln • Hemat Rp 50 rb'
   };
 
@@ -2822,7 +2810,7 @@ Kasera.injectSettingsProCard = function () {
             ? (isEn
                 ? `Active${daysLeft ? ` • ${daysLeft} days left` : ''} • ${Kasera.formatRp(activePlan.price)}${activePlan.unitEn}`
                 : `Aktif${daysLeft ? ` • ${daysLeft} hari tersisa` : ''} • ${Kasera.formatRp(activePlan.price)}${activePlan.unit}`)
-            : (isEn ? 'Upgrade for AI Scan, KUR Export & PIN Lock' : 'Upgrade: Scan Nota AI, Laporan KUR & PIN Kasir')}
+            : (isEn ? 'Upgrade for OCR Scan, PDF/Excel Export & PIN Lock' : 'Upgrade: Scan Nota, Ekspor Laporan & PIN Kasir')}
         </div>
       </div>
     </div>

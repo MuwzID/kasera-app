@@ -82,7 +82,7 @@ Kasera.pages.renderBeranda = function () {
       <div class="v4-stat-card" onclick="Kasera.switchTab('kasbank')">
         <div class="v4-stat-label">Pemasukan</div>
         <div class="v4-stat-val green">${Kasera.formatCompactRp(sum.totalMasuk)}</div>
-        <div class="v4-stat-sub green">▲ 12,4% bulan ini</div>
+        <div class="v4-stat-sub green">${(Kasera.state.data.transactions || []).filter((t) => t.type === 'masuk').length} transaksi masuk</div>
       </div>
 
       <div class="v4-stat-card" onclick="Kasera.switchTab('kasbank')">

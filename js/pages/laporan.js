@@ -14,7 +14,7 @@ Kasera.pages.renderLaporan = function () {
   const headerHtml = `
     <div class="v4-top-bar">
       <div style="display:flex; align-items:center; gap:10px;">
-        <button class="v4-circle-btn" style="width:36px; height:36px;" Kasera.goBackFromSettings() title="Kembali">
+        <button class="v4-circle-btn" style="width:36px; height:36px;" onclick="Kasera.goBackFromSettings()" title="Kembali">
           ${Kasera.icon('kembali', 18)}
         </button>
         <h1 class="v4-page-title" style="font-size:21px;">Laporan Keuangan</h1>
@@ -34,7 +34,7 @@ Kasera.pages.renderLaporan = function () {
         <p style="font-size: 13px; color: var(--slate-500); line-height: 1.5; margin-bottom: 16px;">
           Saat Mode Kasir aktif, karyawan tidak dapat melihat total laba bersih, rincian penyusutan alat, atau mengekspor laporan.
         </p>
-        <button class="btn btn-outline btn-sm" Kasera.switchTab('pengaturan')">
+        <button class="btn btn-outline btn-sm" onclick="Kasera.switchTab('pengaturan')">
           Kembali ke Lainnya
         </button>
       </div>
@@ -98,7 +98,7 @@ Kasera.pages.renderLaporan = function () {
             ${Kasera.icon('kilau', 16)} Paket Gratis vs Kasera Pro
           </div>
           <p style="font-size: 12px; color: var(--navy-700); line-height: 1.45; margin-bottom: 10px;">
-            Aktifkan <strong>Kasera Pro</strong> untuk mengunduh laporan Laba Rugi resmi (PDF &amp; Excel) siap lampirkan ke bank.
+            Aktifkan <strong>Kasera Pro</strong> untuk mengunduh rekap Laba Rugi &amp; Arus Kas (PDF &amp; Excel) sebagai arsip administrasi usaha.
           </p>
           <button class="btn btn-yellow btn-sm btn-block" onclick="Kasera.openProModal('Ekspor Laporan Laba Rugi PDF/Excel')">
             Mulai Trial 7 Hari Gratis
@@ -152,10 +152,10 @@ Kasera.pages.renderLaporan = function () {
       </div>
     `;
   } else {
-    const statusText = sum.kurScore >= 75 ? 'Siap Ajukan KUR Bank' : 'Perlu Perapihan Kas';
+    const statusText = sum.kurScore >= 75 ? 'Administrasi Rapi' : 'Perlu Perapihan Kas';
     bodyHtml = `
       <div class="hero-kas-card" style="cursor:default;">
-        <div style="font-size: 12.5px; opacity: 0.9; font-weight: 600;">Indikator Kesehatan Usaha &amp; KUR</div>
+        <div style="font-size: 12.5px; opacity: 0.9; font-weight: 600;">Indikator Internal Kesiapan Administrasi</div>
         <div style="display:flex; align-items:baseline; gap:8px; margin-top:4px;">
           <span style="font-size: 38px; font-weight: 800;">${sum.kurScore}</span>
           <span style="font-size: 14px; opacity: 0.9; font-weight: 700;">/ 100 • ${statusText}</span>
@@ -170,17 +170,14 @@ Kasera.pages.renderLaporan = function () {
 
       <div class="card">
         <div class="section-head">
-          <span class="section-title">Simulasi Plafon KUR Aman</span>
+          <span class="section-title">Cek Kelengkapan Pembukuan</span>
           <span class="badge-pro">PRO</span>
         </div>
         ${isPro ? `
           <div style="background:#EFF6FF; border-radius:14px; padding:14px; margin-bottom:12px;">
-            <div style="font-size:12px; color:var(--slate-500);">Rekomendasi Pinjaman Maksimal</div>
-            <div style="font-size:22px; font-weight:800; color:var(--blue-600); margin-top:2px;">
-              ${Kasera.formatRp(sum.plafonAman)}
-            </div>
-            <div style="font-size:12px; color:var(--navy-700); margin-top:4px;">
-              Estimasi cicilan ~${Kasera.formatRp(sum.plafonAman / 24)}/bln (tenor 24 bln, aman &lt; 30% laba).
+            <div style="font-size:12px; font-weight:700; color:var(--blue-600);">Status Kerapian Catatan Usaha</div>
+            <div style="font-size:12.5px; color:var(--navy-700); margin-top:4px; line-height:1.45;">
+              Indikator ini adalah penilaian internal untuk membantu merapikan laporan bulanan usaha. Keputusan pembiayaan atau kredit sepenuhnya menjadi kewenangan lembaga keuangan/bank.
             </div>
           </div>
           <div class="list-stack" style="gap:7px; font-size:12.5px; color:var(--navy-700);">
@@ -190,9 +187,9 @@ Kasera.pages.renderLaporan = function () {
           </div>
         ` : `
           <p style="font-size: 13px; color: var(--slate-500); line-height: 1.5; margin-bottom: 12px;">
-            Buka simulasi plafon pinjaman aman dan paket laporan PDF siap diajukan ke bank.
+            Buka ringkasan kerapian pembukuan dan ekspor rekap laporan PDF/Excel untuk arsip administrasi usahamu.
           </p>
-          <button class="btn btn-yellow btn-block" onclick="Kasera.openProModal('Analisis & Paket Laporan KUR')">
+          <button class="btn btn-yellow btn-block" onclick="Kasera.openProModal('Analisis & Ekspor Laporan Usaha')">
             Buka dengan Kasera Pro
           </button>
         `}
@@ -205,7 +202,7 @@ Kasera.pages.renderLaporan = function () {
     <div class="pill-row" style="margin-bottom: 14px;">
       <button class="pill ${reportTab === 'laba' ? 'active' : ''}" onclick="Kasera.setReportTab('laba')">Laba Rugi</button>
       <button class="pill ${reportTab === 'arus' ? 'active' : ''}" onclick="Kasera.setReportTab('arus')">Arus Kas</button>
-      <button class="pill ${reportTab === 'kur' ? 'active' : ''}" onclick="Kasera.setReportTab('kur')">Skor KUR</button>
+      <button class="pill ${reportTab === 'kur' ? 'active' : ''}" onclick="Kasera.setReportTab('kur')">Kesiapan Admin</button>
     </div>
     ${bodyHtml}
   `;

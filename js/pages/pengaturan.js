@@ -28,8 +28,8 @@ Kasera.pages.renderLainnya = function () {
     <div class="lainnya-grid">
       <button class="lainnya-tile" onclick="Kasera.switchTab('laporan')">
         ${Kasera.icon('grafik', 22, true)}
-        <div class="lainnya-tile-title">Laporan &amp; KUR</div>
-        <div class="lainnya-tile-sub">Laba rugi, arus kas, skor KUR</div>
+        <div class="lainnya-tile-title">Laporan Usaha</div>
+        <div class="lainnya-tile-sub">Laba rugi, arus kas, kesiapan admin</div>
       </button>
 
       <button class="lainnya-tile" onclick="Kasera.openStokModal('dagang')">
@@ -62,7 +62,7 @@ Kasera.pages.renderLainnya = function () {
           ${Kasera.icon('teman-ai', 18, 'sm')}
           <div>
             <div class="setting-title">Tanya Sera AI</div>
-            <div class="setting-desc">Asisten pintar analisis laba, stok &amp; skor KUR</div>
+            <div class="setting-desc">Asisten baca laporan laba, stok &amp; kas</div>
           </div>
         </div>
         ${Kasera.icon('panah-kanan', 16)}

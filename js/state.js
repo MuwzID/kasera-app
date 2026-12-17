@@ -63,7 +63,7 @@ Kasera.state = {
   aiMessages: [
     {
       sender: 'bot',
-      text: 'Halo! Aku <strong>Sera AI</strong>, asisten keuangan Kasera. Tanya apa saja soal laba bersih, penyusutan alat, stok menipis, atau kesiapan KUR usahamu.'
+      text: 'Halo! Aku <strong>Sera AI</strong>, asisten keuangan Kasera. Tanya apa saja soal laba bersih, penyusutan alat, stok menipis, atau kerapian administrasi usahamu.'
     }
   ],
   data: null

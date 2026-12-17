@@ -56,12 +56,12 @@ Kasera.EDU_ARTICLES = [
     icon: 'bank',
     tag: 'Naik Kelas',
     readTime: '3 mnt baca',
-    title: '3 Syarat Pembukuan Biar Usaha Makin Siap KUR',
-    summary: 'Bank melihat kerapian arus kas harian, konsistensi laba bersih, dan catatan utang-piutang yang jelas.',
+    title: '3 Syarat Pembukuan Biar Administrasi Usaha Rapi',
+    summary: 'Catatan arus kas harian yang rutin, laba bersih terukur, dan daftar piutang rapi memudahkan usaha naik kelas.',
     points: [
       'Catat pemasukan dan pengeluaran rutin setiap hari, sekecil apa pun nominalnya.',
       'Pantau piutang jatuh tempo dan rajin ingatkan pelanggan agar kas tunai tetap lancar.',
-      'Gunakan tab Laporan untuk mengecek Skor KUR dan mengunduh rekap PDF/Excel.'
+      'Gunakan tab Laporan untuk mengecek Kesiapan Admin dan mengunduh rekap PDF/Excel.'
     ]
   }
 ];
@@ -73,7 +73,7 @@ Kasera.getInitialData = function () {
       username: 'sera_barokah',
       businessName: 'Warung Sembako Barokah',
       businessType: 'UMKM Perdagangan',
-      email: 'usaha@kasera.id',
+      email: 'kaseraumkm@gmail.com',
       avatar: ''
     },
     isPro: false,
