@@ -19,13 +19,13 @@ Kasera.init = function () {
   Kasera.initSoundEngine();
   Kasera.bindOnboardingSwipe();
 
-  const doneOb = localStorage.getItem(Kasera.ONBOARDING_KEY) === '1';
-  Kasera.setAuthMode(doneOb ? 'masuk' : 'daftar');
+  Kasera.setAuthMode('daftar');
   Kasera.updatePlanChip();
+  Kasera.goOnboardingSlide(0);
 
   Kasera.showPreAuthScreen('splashScreen');
   setTimeout(() => {
-    Kasera.showPreAuthScreen(doneOb ? 'loginScreen' : 'onboardingScreen');
+    Kasera.showPreAuthScreen('onboardingScreen');
   }, 1250);
 };
 
@@ -194,6 +194,11 @@ Kasera.setAuthMode = function (mode) {
   document.getElementById('tabLoginMasuk')?.classList.toggle('active', !isRegister);
   document.getElementById('registerFields')?.classList.toggle('hidden', !isRegister);
 
+  ['regOwner', 'regUsername', 'regBiz'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.required = isRegister;
+  });
+
   const titleEl = document.getElementById('loginFormTitle');
   const btnEl = document.getElementById('loginSubmitBtn');
   if (titleEl) titleEl.textContent = isRegister ? 'Buat Akun Kasera' : 'Masuk ke Kasera';
@@ -209,26 +214,61 @@ Kasera.togglePasswordVis = function () {
 Kasera.login = function (event) {
   event.preventDefault();
 
-  if (Kasera.state.authMode === 'daftar') {
-    const owner = document.getElementById('regOwner')?.value.trim();
-    const rawUser = document.getElementById('regUsername')?.value.trim();
-    const biz = document.getElementById('regBiz')?.value.trim();
-    const email = document.getElementById('loginEmail')?.value.trim();
+  const ownerEl = document.getElementById('regOwner');
+  const userEl = document.getElementById('regUsername');
+  const bizEl = document.getElementById('regBiz');
+  const emailEl = document.getElementById('loginEmail');
+  const passEl = document.getElementById('loginPass');
 
-    if (owner) {
-      Kasera.state.data.profile.ownerName = owner;
-      if (Kasera.state.data.staff[0]) Kasera.state.data.staff[0].name = owner;
+  const email = (emailEl?.value || '').trim();
+  const pass = (passEl?.value || '').trim();
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  if (Kasera.state.authMode === 'daftar') {
+    const owner = (ownerEl?.value || '').trim();
+    const rawUser = (userEl?.value || '').trim();
+    const biz = (bizEl?.value || '').trim();
+
+    if (!owner) {
+      ownerEl?.focus();
+      return Kasera.showToast('Isi Nama Pemilik terlebih dahulu.');
     }
-    if (rawUser || owner) {
-      Kasera.state.data.profile.username = Kasera.normalizeUsername(rawUser, owner || Kasera.state.data.profile.ownerName);
+    if (!rawUser) {
+      userEl?.focus();
+      return Kasera.showToast('Isi Username terlebih dahulu.');
     }
-    if (biz) Kasera.state.data.profile.businessName = biz;
-    if (email) Kasera.state.data.profile.email = email;
+    if (!biz) {
+      bizEl?.focus();
+      return Kasera.showToast('Isi Nama Usaha terlebih dahulu.');
+    }
+    if (!email || !emailValid) {
+      emailEl?.focus();
+      return Kasera.showToast('Masukkan alamat Email yang valid.');
+    }
+    if (pass.length < 6) {
+      passEl?.focus();
+      return Kasera.showToast('Kata sandi minimal 6 karakter.');
+    }
+
+    Kasera.state.data.profile.ownerName = owner;
+    if (Kasera.state.data.staff[0]) Kasera.state.data.staff[0].name = owner;
+    Kasera.state.data.profile.username = Kasera.normalizeUsername(rawUser, owner);
+    Kasera.state.data.profile.businessName = biz;
+    Kasera.state.data.profile.email = email;
 
     Kasera.saveState();
     Kasera.playSound('success');
     Kasera.showToast(`Akun @${Kasera.state.data.profile.username} siap digunakan!`);
   } else {
+    if (!email || !emailValid) {
+      emailEl?.focus();
+      return Kasera.showToast('Masukkan alamat Email yang valid.');
+    }
+    if (pass.length < 6) {
+      passEl?.focus();
+      return Kasera.showToast('Masukkan kata sandi (minimal 6 karakter).');
+    }
+
     Kasera.playSound('success');
     Kasera.showToast(`Selamat datang kembali, ${Kasera.state.data.profile.ownerName}!`);
   }
@@ -1287,7 +1327,7 @@ Kasera.askAi = function (question) {
       ? `Ada ${sum.lowStockItems.length} barang menipis: <strong>${sum.lowStockItems.map((s) => `${s.name} (${s.qty} ${s.unit})`).join(', ')}</strong>. Sebaiknya segera restok.`
       : 'Semua stok barang dagang dalam kondisi aman hari ini.';
   } else if (low.includes('kur') || low.includes('pinjam')) {
-    reply = `Skor kesiapan KUR usahamu saat ini <strong>${sum.kurScore}/100</strong> dengan simulasi plafon aman sekitar <strong>${Kasera.formatRp(sum.plafonAman)}</strong>. Rutin catat kas dan tagih ${sum.overdueSales.length} faktur jatuh tempo agar skor makin tinggi.`;
+    reply = `Indikator internal kerapian administrasi usahamu saat ini <strong>${sum.kurScore}/100</strong>. Rutin catat kas harian dan tagih ${sum.overdueSales.length} faktur jatuh tempo agar laporan bulanan makin rapi.`;
   }
 
   Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
@@ -1701,7 +1741,7 @@ Kasera.applyLanguage = function (rootEl) {
     'Cari faktur atau pelanggan...': 'Search invoice or customer...',
     'Cari tagihan atau pemasok...': 'Search bill or supplier...',
     'Misal: Belanja minyak goreng 2 dus': 'e.g. Cooking oil restock',
-    'Tanya Sera AI soal kas, stok, KUR...': 'Ask Sera AI about cash, stock, KUR...',
+    'Tanya Sera AI soal kas, stok, administrasi...': 'Ask Sera AI about cash, stock, bookkeeping...',
     'Nama lengkap pemilik': 'Owner full name',
     'Nama usaha / warung': 'Business / store name'
   };
@@ -1800,7 +1840,7 @@ Kasera.injectSettingsLanguageCard = function () {
         ? `${sum.lowStockItems.length} items are running low: <strong>${sum.lowStockItems.map((s) => `${s.name} (${s.qty} ${s.unit})`).join(', ')}</strong>. Consider restocking soon.`
         : 'All inventory stock levels look safe today.';
     } else if (low.includes('kur') || low.includes('loan') || low.includes('pinjam')) {
-      reply = `Your KUR readiness score is <strong>${sum.kurScore}/100</strong> with an estimated safe credit limit of <strong>${Kasera.formatRp(sum.plafonAman)}</strong>.`;
+      reply = `Your internal bookkeeping readiness score is <strong>${sum.kurScore}/100</strong>. Keep recording daily cash flow to keep your monthly reports clean.`;
     }
 
     Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
@@ -2536,6 +2576,12 @@ Kasera.PRO_PLANS = {
   }
 };
 
+Kasera.getPlanDisplayName = function (plan, isEn = false) {
+  if (!plan) return 'Kasera Pro';
+  if (plan.key === 'community') return 'Kasera Pro + Community';
+  return `Kasera Pro ${isEn ? plan.labelEn : plan.label}`;
+};
+
 Kasera.openCommunityPlan = function () {
   if (Kasera.state?.data) {
     Kasera.state.data.proBillingCycle = 'community';
@@ -2571,10 +2617,13 @@ Kasera.ensureProCycleStyle = function () {
     .pro-cycle-pills { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin:10px 0 6px; }
     .pro-cycle-pill {
       border:1.5px solid #CBD5E1; background:#FFFFFF; color:#334155; border-radius:10px;
-      padding:6px 4px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .15s ease;
+      padding:7px 6px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .15s ease;
     }
     .pro-cycle-pill.active { border-color:#2563EB; background:#2563EB; color:#FFFFFF; }
-    .pro-cycle-preview { text-align:center; font-size:11.5px; font-weight:600; color:#059669; margin:4px 0 10px; }
+    .pro-cycle-preview {
+      text-align:center; font-size:11.5px; font-weight:600; color:#059669;
+      margin:6px 0 12px; line-height:1.4;
+    }
 
     .kasera-pro-bar {
       display:flex; align-items:center; justify-content:space-between; gap:10px;
@@ -2640,17 +2689,17 @@ Kasera.openManageProModal = function (event) {
   const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
   const isPro = typeof Kasera.isProActive === 'function' && Kasera.isProActive();
   const activePlan = Kasera.PRO_PLANS[Kasera.getProCycle()];
+  const planName = Kasera.getPlanDisplayName(activePlan, isEn);
   const daysLeft = Kasera.getProRemainingDays();
 
   if (isPro) {
     desc.textContent = isEn
-      ? `Active plan: Kasera Pro ${activePlan.labelEn}${daysLeft ? ` (${daysLeft} days left)` : ''}. Switch billing cycle anytime.`
-      : `Paket aktif: Kasera Pro ${activePlan.label}${daysLeft ? ` (${daysLeft} hari tersisa)` : ''}. Ganti siklus langganan kapan saja.`;
+      ? `Active plan: ${planName}${daysLeft ? ` (${daysLeft} days left)` : ''}. Switch billing cycle anytime.`
+      : `Paket aktif: ${planName}${daysLeft ? ` (${daysLeft} hari tersisa)` : ''}. Ganti paket kapan saja.`;
   } else {
     desc.textContent = isEn
-      desc.textContent = isEn
-      ? 'Unlock Local Receipt Scan (OCR), PDF/Excel report export, 1-click WA reminders, 100 Sera AI chats/mo, and PIN Privacy.'
-      : 'Buka Scan Nota Lokal (OCR), Ekspor Laporan PDF/Excel, pengingat WA 1-klik, kuota 100 chat Sera AI/bln, dan Mode Privasi PIN.';
+      ? 'Unlock Local Receipt Scan (OCR), PDF/Excel export, 1-click WA reminders, fair-use Sera AI, and PIN Privacy.'
+      : 'Buka Scan Nota Lokal (OCR), Ekspor PDF/Excel, pengingat WA 1-klik, kuota fair-use Sera AI, dan Mode Privasi PIN.';
   }
 };
 
@@ -2695,7 +2744,9 @@ Kasera.renderProModalPlans = function () {
   const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
   const current = Kasera.getProCycle();
   const activePlan = Kasera.PRO_PLANS[current];
+  const planName = Kasera.getPlanDisplayName(activePlan, isEn);
   const isPro = typeof Kasera.isProActive === 'function' && Kasera.isProActive();
+  const isCommunity = current === 'community';
 
   let wrap = document.getElementById('kaseraProModalPlans');
   if (!wrap) {
@@ -2707,7 +2758,7 @@ Kasera.renderProModalPlans = function () {
 
   wrap.innerHTML = `
     <div style="font-size:12px; font-weight:700; color:#0F172A; margin-top:10px;">
-      ${isEn ? 'Choose Kasera Pro Billing Plan:' : 'Pilih Siklus Langganan Kasera Pro:'}
+      ${isEn ? 'Choose Kasera Pro Plan:' : 'Pilih Paket & Siklus Langganan:'}
     </div>
     <div class="pro-cycle-grid">
       ${Object.values(Kasera.PRO_PLANS).map((p) => `
@@ -2722,12 +2773,47 @@ Kasera.renderProModalPlans = function () {
     </div>
   `;
 
+  const titleEl = document.getElementById('proModalTitle');
+  if (titleEl) {
+    titleEl.textContent = isCommunity
+      ? (isEn ? 'Kasera Pro + Community Bundle' : 'Bundel Kasera Pro + Community')
+      : (isEn ? 'Keep Your Business Tidy & Measurable' : 'Bantu Usaha Makin Rapi & Terukur');
+  }
+
+  const benefitsEl = document.getElementById('proModalBenefits');
+  if (benefitsEl) {
+    benefitsEl.setAttribute('data-no-i18n', 'true');
+    benefitsEl.innerHTML = isEn
+      ? `
+        • <strong>Local Receipt Scan (OCR):</strong> Snap receipts, auto-read directly on device.<br />
+        • <strong>Profit &amp; Loss PDF/Excel Export:</strong> Tidy monthly business reports.<br />
+        • <strong>1-Click WA Reminder:</strong> Polite due-date follow-ups via WhatsApp.<br />
+        • <strong>Sera AI &amp; PIN Privacy:</strong> Fair-use quota (up to 100 chats/mo) + cashier lock.
+        ${isCommunity ? '<br />• <strong style="color:#1D4ED8;">Kasera Community Bonus:</strong> UMKM discussion group &amp; Bookkeeping Clinic sessions.' : ''}
+      `
+      : `
+        • <strong>Scan Nota Lokal (OCR):</strong> Foto struk belanja, nominal terbaca langsung di perangkat.<br />
+        • <strong>Laporan Laba Rugi &amp; Ekspor PDF/Excel:</strong> Rekap rapi untuk arsip administrasi usaha.<br />
+        • <strong>Ingatkan Pelanggan via WA:</strong> Kirim pengingat tagihan jatuh tempo 1 klik.<br />
+        • <strong>Sera AI &amp; Mode Privasi PIN:</strong> Kuota fair-use (s.d. 100 chat/bln) + kunci privasi kasir.
+        ${isCommunity ? '<br />• <strong style="color:#1D4ED8;">Bonus Kasera Community:</strong> Akses grup diskusi sesama UMKM &amp; sesi Klinik Pembukuan Santai.' : ''}
+      `;
+  }
+
+  const priceNoteEl = document.getElementById('proModalPriceNote');
+  if (priceNoteEl) {
+    priceNoteEl.setAttribute('data-no-i18n', 'true');
+    priceNoteEl.textContent = isEn
+      ? `After 7-day trial, ${Kasera.formatRp(activePlan.price)}${activePlan.unitEn} or automatically return to Free Plan.`
+      : `Setelah 7 hari, ${Kasera.formatRp(activePlan.price)}${activePlan.unit} atau otomatis kembali ke Paket Gratis.`;
+  }
+
   const proModal = document.getElementById('proModal');
   const ctaBtn = proModal?.querySelector('[onclick*="activateProTrial"]');
   if (ctaBtn) {
     ctaBtn.textContent = isPro
-      ? (isEn ? `Use Pro ${activePlan.labelEn} (${Kasera.formatRp(activePlan.price)})` : `Pakai Pro ${activePlan.label} (${Kasera.formatRp(activePlan.price)})`)
-      : (isEn ? `Activate Pro ${activePlan.labelEn} (${Kasera.formatRp(activePlan.price)})` : `Aktifkan Pro ${activePlan.label} (${Kasera.formatRp(activePlan.price)})`);
+      ? (isEn ? `Use ${planName} (${Kasera.formatRp(activePlan.price)})` : `Pakai ${planName} (${Kasera.formatRp(activePlan.price)})`)
+      : (isEn ? `Activate ${planName} (${Kasera.formatRp(activePlan.price)})` : `Aktifkan ${planName} (${Kasera.formatRp(activePlan.price)})`);
 
     let downgradeBtn = document.getElementById('kaseraDemoDowngradeBtn');
     if (isPro) {
@@ -2755,10 +2841,36 @@ Kasera.injectPlanScreenCycles = function () {
   const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
   const current = Kasera.getProCycle();
   const activePlan = Kasera.PRO_PLANS[current];
+  const isCommunity = current === 'community';
 
   const proCard = screen.querySelector('[onclick*="selectPlan(\'pro\')"], [onclick*="selectPlan(\\"pro\\")"]')?.closest('.plan-card')
     || screen.querySelectorAll('.plan-card')[1];
   if (!proCard) return;
+
+  const planNameEl = proCard.querySelector('.plan-name');
+  if (planNameEl) {
+    planNameEl.setAttribute('data-no-i18n', 'true');
+    planNameEl.textContent = isCommunity ? 'Kasera Pro + Community' : 'Kasera Pro';
+  }
+
+  const featureList = proCard.querySelector('.plan-features');
+  if (featureList) {
+    let commLi = featureList.querySelector('#kaseraCommunityPlanFeat');
+    if (isCommunity) {
+      if (!commLi) {
+        commLi = document.createElement('li');
+        commLi.id = 'kaseraCommunityPlanFeat';
+        commLi.setAttribute('data-no-i18n', 'true');
+        commLi.style.color = '#1D4ED8';
+        featureList.appendChild(commLi);
+      }
+      commLi.innerHTML = isEn
+        ? '<strong>Community Bonus:</strong> UMKM discussion group &amp; Bookkeeping Clinic'
+        : '<strong>Bonus Community:</strong> Grup diskusi UMKM &amp; Klinik Pembukuan Santai';
+    } else if (commLi) {
+      commLi.remove();
+    }
+  }
 
   const priceEl = proCard.querySelector('.plan-price, [class*="price"]')
     || Array.from(proCard.querySelectorAll('div, p, h3, h4')).find((el) =>
@@ -2799,7 +2911,7 @@ Kasera.injectPlanScreenCycles = function () {
     mingguan: isEn ? '~Rp 1,286/day • Flexible short-term plan' : '~Rp 1.286/hari • Cocok untuk coba fleksibel',
     bulanan: isEn ? 'Save 30.6% vs weekly • Most popular' : 'Hemat 30,6% vs mingguan • Paling populer',
     tahunan: isEn ? 'Rp 20,833/mo • Save Rp 50k (2 mos free)' : 'Setara Rp 20.833/bln • Hemat Rp 50 rb',
-    community: isEn ? 'All Pro features + UMKM Community' : 'Semua fitur Pro + Grup'
+    community: isEn ? 'All Pro features + UMKM Discussion Group & Clinic' : 'Semua fitur Pro + Grup Diskusi & Klinik Pembukuan UMKM'
   };
 
   box.innerHTML = `
@@ -2822,13 +2934,14 @@ Kasera.injectSettingsProCard = function () {
 
   const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
   const activePlan = Kasera.PRO_PLANS[Kasera.getProCycle()];
+  const planName = Kasera.getPlanDisplayName(activePlan, isEn);
   const isPro = typeof Kasera.isProActive === 'function' && Kasera.isProActive();
   const daysLeft = Kasera.getProRemainingDays();
 
   const bar = document.createElement('div');
   const iconHtml = isPro
-  ? `<img src="assets/logo-kasera-pro.png" alt="Kasera Pro" style="width:100%; height:100%; object-fit:cover; border-radius:10px;">`
-  : `<span style="font-size:16px; font-weight:800;">✦</span>`;
+    ? `<img src="assets/logo-kasera-pro.png" alt="Kasera Pro" style="width:100%; height:100%; object-fit:cover; border-radius:10px;">`
+    : `<span style="font-size:16px; font-weight:800;">✦</span>`;
   bar.id = 'kaseraSettingsProCard';
   bar.className = `kasera-pro-bar ${isPro ? 'is-pro' : ''}`;
   bar.setAttribute('data-no-i18n', 'true');
@@ -2839,7 +2952,7 @@ Kasera.injectSettingsProCard = function () {
       <div style="min-width:0;">
         <div class="kasera-pro-bar-title">
           ${isPro
-            ? `Kasera Pro ${isEn ? activePlan.labelEn : activePlan.label}`
+            ? planName
             : (isEn ? 'Kasera Free Plan' : 'Paket Kasera Gratis')}
         </div>
         <div class="kasera-pro-bar-sub">
@@ -2847,16 +2960,15 @@ Kasera.injectSettingsProCard = function () {
             ? (isEn
                 ? `Active${daysLeft ? ` • ${daysLeft} days left` : ''} • ${Kasera.formatRp(activePlan.price)}${activePlan.unitEn}`
                 : `Aktif${daysLeft ? ` • ${daysLeft} hari tersisa` : ''} • ${Kasera.formatRp(activePlan.price)}${activePlan.unit}`)
-            : (isEn ? 'Upgrade for OCR Scan, PDF/Excel Export & PIN Lock' : 'Upgrade: Scan Nota, Ekspor Laporan & PIN Kasir')}
+            : (isEn ? 'Upgrade: OCR Scan, PDF/Excel Export & PIN Lock' : 'Upgrade: Scan Nota OCR, Ekspor Laporan & PIN Kasir')}
         </div>
       </div>
     </div>
     <button type="button" class="kasera-pro-bar-cta" onclick="Kasera.openManageProModal(event)">
-      ${isPro ? (isEn ? 'Manage →' : 'Kelola →') : (isEn ? 'Upgrade →' : 'Upgrade →')}
+      ${isPro ? (isEn ? 'Manage →' : 'Kelola →') : 'Upgrade →'}
     </button>
   `;
 
-  // Sisipkan tepat di bawah kartu Profil Toko (atau sebelum kartu Tools Data sebagai fallback)
   const profileAnchor = Array.from(container.querySelectorAll('[onclick*="Profile"], [onclick*="profile"], .card, .settings-card, .tools-data-card'))
     .find((el) => /@[a-z0-9._-]+/i.test(el.textContent || ''));
 
@@ -2900,7 +3012,8 @@ Kasera.bindHomePlanBadge = function () {
     const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
     const plan = Kasera.PRO_PLANS[Kasera.getProCycle()];
     if (Kasera.isProActive()) {
-      chip.textContent = isEn ? `Plan: Pro ${plan.labelEn} ▾` : `Paket: Pro ${plan.label} ▾`;
+      const shortName = plan.key === 'community' ? 'Pro + Community' : `Pro ${isEn ? plan.labelEn : plan.label}`;
+      chip.textContent = isEn ? `Plan: ${shortName} ▾` : `Paket: ${shortName} ▾`;
     }
   };
 
@@ -2909,11 +3022,12 @@ Kasera.bindHomePlanBadge = function () {
     prevSelectPlan.apply(this, arguments);
     if (planType === 'pro' && Kasera.state?.data) {
       const plan = Kasera.PRO_PLANS[Kasera.getProCycle()];
+      const planName = Kasera.getPlanDisplayName(plan, false);
       Kasera.state.data.proBillingCycle = plan.key;
       Kasera.state.data.proTrialEndsAt = Date.now() + plan.days * 24 * 60 * 60 * 1000;
       Kasera.saveState();
       Kasera.updatePlanChip();
-      Kasera.showToast(`Paket Kasera Pro ${plan.label} (${Kasera.formatRp(plan.price)}${plan.unit}) dipilih.`);
+      Kasera.showToast(`Paket ${planName} (${Kasera.formatRp(plan.price)}${plan.unit}) dipilih.`);
     }
   };
 
@@ -2926,10 +3040,11 @@ Kasera.bindHomePlanBadge = function () {
   Kasera.activateProTrial = function () {
     const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
     const plan = Kasera.PRO_PLANS[Kasera.getProCycle()];
+    const planName = Kasera.getPlanDisplayName(plan, isEn);
     Kasera.state.data.isPro = true;
     Kasera.state.data.proBillingCycle = plan.key;
     Kasera.state.data.proTrialEndsAt = Date.now() + plan.days * 24 * 60 * 60 * 1000;
-    Kasera.addAuditLog(`Mengaktifkan Kasera Pro ${plan.label} (${Kasera.formatRp(plan.price)}${plan.unit})`);
+    Kasera.addAuditLog(`Mengaktifkan ${planName} (${Kasera.formatRp(plan.price)}${plan.unit})`);
     Kasera.saveState();
     Kasera.closeModal('proModal');
     Kasera.renderCurrentPage();
@@ -2937,8 +3052,8 @@ Kasera.bindHomePlanBadge = function () {
     Kasera.playSound('success');
     Kasera.showToast(
       isEn
-        ? `Kasera Pro ${plan.labelEn} (${Kasera.formatRp(plan.price)}) is active!`
-        : `Kasera Pro ${plan.label} (${Kasera.formatRp(plan.price)}${plan.unit}) aktif!`
+        ? `${planName} (${Kasera.formatRp(plan.price)}) is active!`
+        : `${planName} (${Kasera.formatRp(plan.price)}${plan.unit}) aktif!`
     );
   };
 

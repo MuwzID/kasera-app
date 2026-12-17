@@ -115,7 +115,7 @@
                   </g>
                 </g>
               </svg>
-              <div class="ob-sera-bubble">"Laba bulan ini naik 12,4%!"</div>
+              <div class="ob-sera-bubble">"Laba bersih rapi, prive terpisah!"</div>
             </div>
           </div>
           <h2 class="ob-title">Belajar &amp; Konsultasi<br/>Bareng Sera AI</h2>
@@ -166,7 +166,7 @@
             </div>
             <span class="badge badge-green">Gratis Selamanya</span>
           </div>
-          <p class="plan-fit">Cocok untuk warung, kedai, &amp; UMKM mikro yang baru mulai merapikan kas harian.</p>
+          <p class="plan-fit">Cocok untuk usaha mikro rumahan &amp; pedagang mandiri yang baru mulai merapikan kas harian.</p>
           <ul class="plan-features">
             <li>Pencatatan pemasukan &amp; pengeluaran harian</li>
             <li>Pemisahan otomatis <strong>Ambil Uang Pribadi</strong></li>
@@ -190,11 +190,10 @@
             <li>Semua fitur Gratis + <strong>Scan Nota Lokal (OCR)</strong></li>
             <li>Ekspor Laporan Laba Rugi &amp; Arus Kas (PDF &amp; Excel)</li>
             <li>Pengingat tagihan jatuh tempo 1-klik via WA</li>
-            <li>Kuota <strong>100 chat Sera AI/bln</strong> &amp; Mode Privasi PIN</li>
+            <li>Kuota <strong>fair-use Sera AI</strong> (s.d. 100 chat/bln) &amp; Mode Privasi PIN</li>
           </ul>
           <button type="button" class="btn btn-primary btn-block">Mulai Trial 7 Hari Gratis</button>
         </div>
-      </div>
 
       <div class="plan-footer-link">
         Sudah punya akun?
@@ -221,7 +220,7 @@
         <p class="login-tagline">Kas rapi, usaha naik.</p>
       </div>
 
-      <form class="login-sheet-card" onsubmit="Kasera.login(event)">
+      <form class="login-sheet-card" onsubmit="Kasera.login(event)" novalidate>
         <div class="auth-segment">
           <button id="tabLoginDaftar" type="button" class="auth-seg-btn active" onclick="Kasera.setAuthMode('daftar')">Buat Akun</button>
           <button id="tabLoginMasuk" type="button" class="auth-seg-btn" onclick="Kasera.setAuthMode('masuk')">Masuk</button>
@@ -239,7 +238,7 @@
                   <path d="M5 20a7 7 0 0 1 14 0" stroke="#1261C9"></path>
                 </svg>
               </span>
-              <input id="regOwner" type="text" class="input-field" placeholder="Contoh: Firman" />
+              <input id="regOwner" type="text" class="input-field" placeholder="Contoh: Sari Rahayu" required />
             </div>
           </div>
 
@@ -247,7 +246,7 @@
             <label class="input-label" for="regUsername">Username</label>
             <div class="input-left-wrap">
               <span class="input-left-box" style="font-weight:800; color:#1261C9; font-size:14px;">@</span>
-              <input id="regUsername" type="text" class="input-field" placeholder="contoh: Sera_Barokah" autocapitalize="none" />
+              <input id="regUsername" type="text" class="input-field" placeholder="contoh: dapur_busari" autocapitalize="none" required />
             </div>
           </div>
 
@@ -261,7 +260,7 @@
                   <rect x="9.5" y="13.5" width="5" height="5.5" rx="1" fill="#F8BA1A"></rect>
                 </svg>
               </span>
-              <input id="regBiz" type="text" class="input-field" placeholder="Contoh: Warung Sembako Barokah" />
+              <input id="regBiz" type="text" class="input-field" placeholder="Contoh: Dapur Frozen Bu Sari" required />
             </div>
           </div>
         </div>
@@ -275,7 +274,7 @@
                 <rect x="3.5" y="5.5" width="17" height="13" rx="3" stroke="#1261C9"></rect>
               </svg>
             </span>
-            <input id="loginEmail" type="email" class="input-field" value="kaseraumkm@gmail.com" placeholder="nama@usaha.com" required />
+            <input id="loginEmail" type="email" class="input-field" placeholder="nama@usaha.com" required />
           </div>
         </div>
 
@@ -289,7 +288,7 @@
                 <circle cx="12" cy="15.2" r="1.4" fill="#F8BA1A"></circle>
               </svg>
             </span>
-            <input id="loginPass" type="password" class="input-field" value="kasera2026" placeholder="••••••••" required />
+            <input id="loginPass" type="password" class="input-field" placeholder="Minimal 6 karakter" required />
             <button id="togglePassBtn" type="button" class="input-eye-btn" onclick="Kasera.togglePasswordVis()" title="Lihat/Sembunyikan Sandi">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
@@ -881,21 +880,21 @@
         <div class="sheet-handle"></div>
         <div style="text-align:center; padding: 6px 0 12px;">
           <span class="badge-pro" style="font-size:12px; padding:4px 12px;">KASERA PRO • Trial 7 Hari Gratis</span>
-          <h3 style="font-size: 18px; font-weight: 800; margin-top: 10px;">Bantu Usaha Makin Rapi &amp; Bankable</h3>
+          <h3 id="proModalTitle" style="font-size: 18px; font-weight: 800; margin-top: 10px;">Bantu Usaha Makin Rapi &amp; Terukur</h3>
           <p id="proFeatureDesc" style="font-size: 12.5px; color: var(--slate-500); margin-top: 6px; line-height: 1.5;"></p>
         </div>
 
-        <div class="card" style="margin-bottom: 14px; font-size: 12.5px; line-height: 1.85;">
-          • <strong>Kamera Scan Nota AI:</strong> Jepret nota grosir, otomatis terbaca.<br />
-          • <strong>Laporan Laba Rugi &amp; Ekspor PDF/Excel:</strong> Siap syarat KUR bank.<br />
-          • <strong>Ingatkan Pelanggan via WA:</strong> Kirim pengingat tagihan 1 klik.<br />
-          • <strong>Mode Privasi Kasir (Kunci PIN):</strong> Sembunyikan saldo &amp; kunci hapus nota.
+        <div id="proModalBenefits" class="card" style="margin-bottom: 14px; font-size: 12.5px; line-height: 1.85;">
+          • <strong>Scan Nota Lokal (OCR):</strong> Foto struk belanja, nominal terbaca langsung di perangkat.<br />
+          • <strong>Laporan Laba Rugi &amp; Ekspor PDF/Excel:</strong> Rekap rapi untuk arsip administrasi usaha.<br />
+          • <strong>Ingatkan Pelanggan via WA:</strong> Kirim pengingat tagihan jatuh tempo 1 klik.<br />
+          • <strong>Sera AI &amp; Mode Privasi PIN:</strong> Kuota fair-use (s.d. 100 chat/bln) + kunci privasi kasir.
         </div>
 
         <button class="btn btn-yellow btn-block" onclick="Kasera.activateProTrial()">
           Mulai Trial 7 Hari Gratis
         </button>
-        <p style="text-align:center; font-size:11px; color:var(--slate-500); margin-top:8px;">
+        <p id="proModalPriceNote" style="text-align:center; font-size:11px; color:var(--slate-500); margin-top:8px;">
           Setelah 7 hari, Rp 25.000/bulan atau otomatis kembali ke Paket Gratis.
         </p>
         <button class="btn btn-outline btn-block" style="margin-top: 8px;" onclick="Kasera.closeModal('proModal')">
@@ -903,7 +902,6 @@
         </button>
       </div>
     </div>
-  </div>
 
   <script src="js/data.js"></script>
   <script src="js/state.js"></script>
