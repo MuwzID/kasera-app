@@ -265,7 +265,7 @@ Kasera.pages.renderBeranda = function () {
         <a
           class="btn btn-primary btn-sm btn-block inline-title-ico"
           style="justify-content:center; text-decoration:none;"
-          href="https://wa.me/6285727282287?text=Halo%20Tim%20Kasera,%20saya%20anggota%20Paket%20Pro%20%2B%20Community%20ingin%20gabung%20grup%20komunitas"
+          href="https://chat.whatsapp.com/DRr2GLapLLz6jNFIzYFvA6?s=cl&amp;p=a&amp;iam=2"
           target="_blank"
           rel="noopener noreferrer"
         >
