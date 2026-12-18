@@ -11,10 +11,10 @@ Kasera.pages.renderBeranda = function () {
   const proActive = typeof Kasera.isProActive === 'function' ? Kasera.isProActive() : !!Kasera.state.data.isPro;
   const daysLeft = typeof Kasera.getTrialDaysLeft === 'function' ? Kasera.getTrialDaysLeft() : 7;
 
-  const ownerLabel = isKasirMode ? 'Kasir Rina' : profile.ownerName;
+  const ownerLabel = isKasirMode ? 'Mode Privasi' : profile.ownerName;
   const chartData = [
     ...monthlyHistory,
-    { month: 'Des', net: sum.untungBersih, highlight: true }
+    { month: new Date().toLocaleDateString('id-ID', { month: 'short' }), net: sum.untungBersih, highlight: true }
   ];
   const maxAbs = Math.max(...chartData.map((d) => Math.abs(d.net)), 1000000);
 
@@ -52,7 +52,7 @@ Kasera.pages.renderBeranda = function () {
     ${isKasirMode ? `
       <div class="info-banner" style="margin-bottom:12px; display:flex; align-items:center; gap:8px;">
         ${Kasera.icon('gembok', 18)}
-        <span><strong>Mode Kasir Aktif:</strong> Laba bersih &amp; tombol hapus catatan dikunci otomatis.</span>
+        <span><strong>Mode Privasi Aktif:</strong> Saldo, laba bersih &amp; tombol hapus catatan disembunyikan.</span>
       </div>
     ` : ''}
 
@@ -135,7 +135,7 @@ Kasera.pages.renderBeranda = function () {
         <div>
           <span class="section-title">Laba usaha</span>
           <div style="font-size:11px; color:var(--slate-500); margin-top:2px;">
-            ${isKasirMode ? 'Detail khusus pemilik' : `Bersih Des: ${Kasera.formatCompactRp(sum.untungBersih)} (Susut ${Kasera.formatCompactRp(sum.totalPenyusutan)})`}
+            ${isKasirMode ? 'Detail khusus pemilik' : `Bersih Bulan Ini: ${Kasera.formatCompactRp(sum.untungBersih)} (Susut ${Kasera.formatCompactRp(sum.totalPenyusutan)})`}
           </div>
         </div>
         <button class="section-link" onclick="Kasera.switchTab('laporan')">Detail</button>

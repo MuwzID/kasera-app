@@ -300,7 +300,7 @@ Kasera.enterMainApp = function () {
 
 Kasera.logout = function () {
   if (Kasera.state.data.isKasirMode) {
-    return Kasera.showToast('Nonaktifkan Mode Privasi Kasir dengan PIN Pemilik terlebih dahulu.');
+    return Kasera.showToast('Nonaktifkan MMode Privasi PIN dengan PIN Pemilik terlebih dahulu.');
   }
   Kasera.state.isLoggedIn = false;
   Kasera.setAuthMode('masuk');
@@ -311,7 +311,7 @@ Kasera.logout = function () {
 /* ----- EDIT PROFIL, RENAME, USERNAME & FOTO PP ----- */
 Kasera.openProfileModal = function () {
   if (Kasera.state.data.isKasirMode) {
-    return Kasera.showToast('Mode Privasi Kasir aktif: edit profil khusus pemilik.');
+    return Kasera.showToast('MMode Privasi PIN aktif: edit profil khusus pemilik.');
   }
   const { profile } = Kasera.state.data;
   Kasera._tempAvatar = profile.avatar || '';
@@ -393,15 +393,15 @@ Kasera.saveProfile = function (event) {
   Kasera.showToast('Profil & foto berhasil diperbarui.');
 };
 
-/* ----- MODE PRIVASI KASIR & KUNCI PIN PEMILIK ----- */
+/* ----- MMode Privasi PIN & KUNCI PIN PEMILIK ----- */
 Kasera.toggleKasirMode = function (checked) {
   if (checked) {
     Kasera.state.data.isKasirMode = true;
-    Kasera.addAuditLog('Mengaktifkan Mode Privasi Kasir (Kunci PIN)');
+    Kasera.addAuditLog('Mengaktifkan MMode Privasi PIN (Kunci PIN)');
     Kasera.saveState();
     Kasera.renderCurrentPage();
     Kasera.playSound('success');
-    Kasera.showToast('Mode Privasi Kasir aktif. Saldo & laporan disembunyikan.');
+    Kasera.showToast('MMode Privasi PIN aktif. Saldo & laporan disembunyikan.');
   } else {
     Kasera.renderCurrentPage();
     Kasera.openPinModal('unlock');
@@ -421,11 +421,11 @@ Kasera.openPinModal = function (mode) {
 
   if (Kasera._pinMode === 'change') {
     if (titleEl) titleEl.textContent = 'Atur PIN Pemilik (4 Digit)';
-    if (descEl) descEl.textContent = 'Masukkan 4 angka PIN baru. PIN ini diperlukan untuk menonaktifkan Mode Privasi Kasir.';
+    if (descEl) descEl.textContent = 'Masukkan 4 angka PIN baru. PIN ini diperlukan untuk menonaktifkan MMode Privasi PIN.';
     if (btnEl) btnEl.textContent = 'Simpan PIN Baru';
   } else {
     if (titleEl) titleEl.textContent = 'Masukkan PIN Pemilik';
-    if (descEl) descEl.textContent = 'Verifikasi 4 digit PIN Pemilik untuk keluar dari Mode Privasi Kasir (PIN bawaan: 1234).';
+    if (descEl) descEl.textContent = 'Verifikasi 4 digit PIN Pemilik untuk keluar dari MMode Privasi PIN (PIN bawaan: 1234).';
     if (btnEl) btnEl.textContent = 'Buka Mode Pemilik';
   }
 
@@ -449,7 +449,7 @@ Kasera.submitPinForm = function (event) {
 
   if (Kasera._pinMode === 'change') {
     Kasera.state.data.ownerPin = val;
-    Kasera.addAuditLog('Memperbarui PIN Pemilik Mode Privasi Kasir');
+    Kasera.addAuditLog('Memperbarui PIN Pemilik MMode Privasi PIN');
     Kasera.saveState();
     Kasera.closeModal('pinModal');
     Kasera.playSound('success');
@@ -471,7 +471,7 @@ Kasera.submitPinForm = function (event) {
   }
 
   Kasera.state.data.isKasirMode = false;
-  Kasera.addAuditLog('Menonaktifkan Mode Privasi Kasir (verifikasi PIN Pemilik)');
+  Kasera.addAuditLog('Menonaktifkan MMode Privasi PIN (verifikasi PIN Pemilik)');
   Kasera.saveState();
   Kasera.closeModal('pinModal');
   Kasera.renderCurrentPage();
@@ -1092,7 +1092,7 @@ Kasera.submitTransaction = function (event) {
     amount,
     category: Kasera.state.selectedTxCategory || 'Penjualan Tunai',
     wallet: Kasera.state.selectedTxWallet || 'Tunai',
-    date: '2026-12-10',
+    date: new Date().toISOString().slice(0, 10),
     note: note || Kasera.state.selectedTxCategory
   };
 
@@ -1107,7 +1107,7 @@ Kasera.submitTransaction = function (event) {
 
 Kasera.deleteTransaction = function (id) {
   if (Kasera.state.data.isKasirMode) {
-    return Kasera.showToast('Mode Privasi Kasir aktif: penghapusan catatan dikunci.');
+    return Kasera.showToast('MMode Privasi PIN aktif: penghapusan catatan dikunci.');
   }
   const idx = Kasera.state.data.transactions.findIndex((t) => t.id === id);
   if (idx === -1) return;
@@ -1183,7 +1183,7 @@ Kasera.submitInvoice = function (event) {
       amount,
       category: kind === 'penjualan' ? 'Pelunasan Faktur' : 'Bayar Tagihan',
       wallet: 'QRIS',
-      date: '2026-12-10',
+      date: new Date().toISOString().slice(0, 10),
       note: `${inv.code} (${partner})`
     });
   }
@@ -1207,7 +1207,7 @@ Kasera.markInvoicePaid = function (id) {
     amount: inv.amount,
     category: inv.kind === 'penjualan' ? 'Pelunasan Faktur' : 'Bayar Tagihan',
     wallet: 'QRIS',
-    date: '2026-12-10',
+    date: new Date().toISOString().slice(0, 10),
     note: `Lunas ${inv.code} (${inv.partner})`
   });
 
@@ -1327,7 +1327,7 @@ Kasera.askAi = function (question) {
       ? `Ada ${sum.lowStockItems.length} barang menipis: <strong>${sum.lowStockItems.map((s) => `${s.name} (${s.qty} ${s.unit})`).join(', ')}</strong>. Sebaiknya segera restok.`
       : 'Semua stok barang dagang dalam kondisi aman hari ini.';
   } else if (low.includes('kur') || low.includes('pinjam')) {
-    reply = `Indikator internal kerapian administrasi usahamu saat ini <strong>${sum.kurScore}/100</strong>. Rutin catat kas harian dan tagih ${sum.overdueSales.length} faktur jatuh tempo agar laporan bulanan makin rapi.`;
+    reply = `Indikator internal kerapian administrasi usahamu saat ini <strong>${sum.adminScore}/100</strong>. Rutin catat kas harian dan tagih ${sum.overdueSales.length} faktur jatuh tempo agar laporan bulanan makin rapi.`;
   }
 
   Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
@@ -1387,7 +1387,7 @@ Kasera.toggleProTrial = function (checked) {
 
 Kasera.openStaffModal = function () {
   if (Kasera.state.data.isKasirMode) {
-    return Kasera.showToast('Mode Privasi Kasir aktif: kelola karyawan khusus pemilik.');
+    return Kasera.showToast('MMode Privasi PIN aktif: kelola karyawan khusus pemilik.');
   }
   Kasera.openModal('staffModal');
 };
@@ -1419,7 +1419,7 @@ Kasera.submitStaff = function (event) {
 
 Kasera.payStaffSalary = function (id) {
   if (Kasera.state.data.isKasirMode) {
-    return Kasera.showToast('Mode Privasi Kasir aktif: pencatatan gaji khusus pemilik.');
+    return Kasera.showToast('MMode Privasi PIN aktif: pencatatan gaji khusus pemilik.');
   }
   const stf = Kasera.state.data.staff.find((s) => s.id === id);
   if (!stf || stf.salary <= 0) return;
@@ -1430,7 +1430,7 @@ Kasera.payStaffSalary = function (id) {
     amount: stf.salary,
     category: 'Gaji Karyawan',
     wallet: 'Tunai',
-    date: '2026-12-10',
+    date: new Date().toISOString().slice(0, 10),
     note: `Gaji bulanan ${stf.name}`
   });
   Kasera.addAuditLog(`Mencatat pembayaran gaji ${stf.name} (${Kasera.formatRp(stf.salary)})`);
@@ -1461,7 +1461,7 @@ Kasera.handleExportCSV = function () {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'Laporan_Kasera_Des2026.csv';
+  a.download = 'Laporan_Kasera_${new Date().toISOString().slice(0, 7)}.csv';
   a.click();
   URL.revokeObjectURL(url);
   Kasera.playSound('success');
@@ -1470,7 +1470,7 @@ Kasera.handleExportCSV = function () {
 
 Kasera.handleResetDemo = function () {
   if (Kasera.state.data.isKasirMode) {
-    return Kasera.showToast('Mode Privasi Kasir aktif: atur ulang data dikunci.');
+    return Kasera.showToast('MMode Privasi PIN aktif: atur ulang data dikunci.');
   }
   localStorage.removeItem(Kasera.ONBOARDING_KEY);
   Kasera.resetState();
@@ -1643,7 +1643,7 @@ Kasera.I18N_EXACT = {
   'Edukasi': 'Learn',
   'Karyawan': 'Staff',
   'Karyawan & Akses': 'Staff & Access',
-  'Mode Privasi Kasir': 'Cashier Privacy Mode',
+  'MMode Privasi PIN': 'Cashier Privacy Mode',
   'Suara Ketukan UI': 'UI Tap Sounds',
   'Edit Profil': 'Edit Profile',
   'Simpan Profil': 'Save Profile',
@@ -1840,7 +1840,7 @@ Kasera.injectSettingsLanguageCard = function () {
         ? `${sum.lowStockItems.length} items are running low: <strong>${sum.lowStockItems.map((s) => `${s.name} (${s.qty} ${s.unit})`).join(', ')}</strong>. Consider restocking soon.`
         : 'All inventory stock levels look safe today.';
     } else if (low.includes('kur') || low.includes('loan') || low.includes('pinjam')) {
-      reply = `Your internal bookkeeping readiness score is <strong>${sum.kurScore}/100</strong>. Keep recording daily cash flow to keep your monthly reports clean.`;
+      reply = `Your internal bookkeeping readiness score is <strong>${sum.adminScore}/100</strong>. Keep recording daily cash flow to keep your monthly reports clean.`;
     }
 
     Kasera.state.aiMessages = Kasera.state.aiMessages.filter((m) => !m.isTyping);
@@ -1870,32 +1870,32 @@ Kasera.OFFICIAL_LINKS = [
   {
     id: 'ig',
     label: 'Instagram',
-    url: 'https://www.instagram.com/kaseraumkm.app/',
+    url: 'https://www.instagram.com/kaseraumkm.id/',
     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"></circle></svg>'
   },
   {
     id: 'fb',
     label: 'Facebook',
-    url: 'https://facebook.com/kasera.app',
+    url: 'https://www.facebook.com/kaseraumkm.id',
     svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02Z"/></svg>'
   },
   {
     id: 'tt',
     label: 'TikTok',
-    url: 'https://tiktok.com/@kasera.app',
+    url: 'https://www.tiktok.com/@kaseraumkm.id',
     svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/></svg>'
   },
   {
     id: 'email',
     label: 'Email',
-    url: 'mailto:halo@kasera.app',
+    url: 'mailto:kaseraumkm@gmail.com',
     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"></rect><path d="m3.5 6 8.5 6.5L20.5 6"></path></svg>'
   },
   {
     id: 'contact',
     label: 'Kontak',
     labelEn: 'Contact',
-    url: 'https://wa.me/6281234567890?text=Halo%20Tim%20Kasera',
+    url: 'https://wa.me/6285727282287?text=Halo%20Tim%20Kasera',
     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>'
   }
 ];
@@ -2181,7 +2181,7 @@ Kasera.exportBackupJson = function () {
   const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
   if (Kasera.state?.data?.isKasirMode) {
     return Kasera.showToast(
-      isEn ? 'Cashier Privacy Mode active: Backup is for owner only.' : 'Mode Privasi Kasir aktif: Cadangkan data khusus pemilik.'
+      isEn ? 'Cashier Privacy Mode active: Backup is for owner only.' : 'MMode Privasi PIN aktif: Cadangkan data khusus pemilik.'
     );
   }
 
@@ -2210,7 +2210,7 @@ Kasera.triggerRestoreJson = function () {
   const isEn = typeof Kasera.getLang === 'function' && Kasera.getLang() === 'en';
   if (Kasera.state?.data?.isKasirMode) {
     return Kasera.showToast(
-      isEn ? 'Cashier Privacy Mode active: Restore is for owner only.' : 'Mode Privasi Kasir aktif: Pulihkan data khusus pemilik.'
+      isEn ? 'Cashier Privacy Mode active: Restore is for owner only.' : 'MMode Privasi PIN aktif: Pulihkan data khusus pemilik.'
     );
   }
 
@@ -2309,7 +2309,7 @@ Kasera.openFaqModal = function () {
           a: 'Letakkan struk rata di alas polos yang gelap dan terang, posisikan kamera tegak (potret), lalu pastikan angka di baris TOTAL tampak tajam sebelum dijepret.'
         },
         {
-          q: 'Bagaimana cara kerja Mode Privasi Kasir (PIN)?',
+          q: 'Bagaimana cara kerja MMode Privasi PIN (PIN)?',
           a: 'Aktifkan di Pengaturan saat HP toko dipegang kasir. Total saldo, laba bersih, dan menu Laporan otomatis disembunyikan. Untuk kembali ke Mode Pemilik wajib memasukkan 4 digit PIN (bawaan: 1234).'
         },
         {
@@ -2318,7 +2318,7 @@ Kasera.openFaqModal = function () {
         }
       ];
 
-  const waContact = (Kasera.OFFICIAL_LINKS || []).find((x) => x.id === 'contact')?.url || 'https://wa.me/6281234567890?text=Halo%20Tim%20Kasera';
+  const waContact = (Kasera.OFFICIAL_LINKS || []).find((x) => x.id === 'contact')?.url || 'https://wa.me/6285727282287?text=Halo%20Tim%20Kasera';
 
   modal.innerHTML = `
     <div class="modal-sheet faq-sheet">
@@ -2440,7 +2440,7 @@ Kasera.getOfflineAiReply = function (question) {
         : 'All inventory stock levels look safe today.';
     }
     if (low.includes('kur') || low.includes('admin') || low.includes('loan') || low.includes('pinjam')) {
-      return `Your internal bookkeeping readiness score is <strong>${sum.kurScore}/100</strong>. Keep recording daily cash flow and follow up on ${sum.overdueSales.length} overdue invoices to keep your monthly reports clean.`;
+      return `Your internal bookkeeping readiness score is <strong>${sum.adminScore}/100</strong>. Keep recording daily cash flow and follow up on ${sum.overdueSales.length} overdue invoices to keep your monthly reports clean.`;
     }
     return `<strong>Sera AI</strong> summary: Total Cash &amp; Bank is <strong>${Kasera.formatRp(sum.totalKasBank)}</strong> with Net Profit of <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (${sum.marginPct}% margin).`;
   }
@@ -2457,7 +2457,7 @@ Kasera.getOfflineAiReply = function (question) {
       : 'Semua stok barang dagang dalam kondisi aman hari ini.';
   }
   if (low.includes('kur') || low.includes('admin') || low.includes('pinjam')) {
-    return `Indikator internal kerapian administrasi usahamu saat ini <strong>${sum.kurScore}/100</strong>. Rutin catat kas harian dan tagih ${sum.overdueSales.length} faktur jatuh tempo agar laporan bulanan makin rapi.`;
+    return `Indikator internal kerapian administrasi usahamu saat ini <strong>${sum.adminScore}/100</strong>. Rutin catat kas harian dan tagih ${sum.overdueSales.length} faktur jatuh tempo agar laporan bulanan makin rapi.`;
   }
   return `Ringkasan dari <strong>Sera AI</strong>: Total Kas &amp; Bank saat ini <strong>${Kasera.formatRp(sum.totalKasBank)}</strong> dengan Laba Bersih <strong>${Kasera.formatRp(sum.untungBersih)}</strong> (margin ${sum.marginPct}%).`;
 };
@@ -2478,14 +2478,14 @@ Kasera.askAi = async function (question) {
 
   const systemPrompt = `Kamu adalah Sera AI, asisten penjelas laporan keuangan UMKM di aplikasi Kasera untuk usaha "${bizName}".
 Jawab singkat, ramah, praktis (maksimal 3-4 kalimat) dalam bahasa ${isEn ? 'Inggris' : 'Indonesia'}.
-Aturan ketat: jelaskan HANYA berdasarkan angka hasil hitungan sistem di bawah ini, jangan mengarang angka baru, dan jangan menjanjikan persetujuan pinjaman/KUR atau menaksir plafon kredit bank.
+Aturan ketat: jelaskan HANYA berdasarkan angka hasil hitungan sistem di bawah ini, jangan mengarang angka baru, dan jangan memberikan janji atau rekomendasi pembiayaan/kredit perbankan.
 Ringkasan angka sistem saat ini:
 - Total Kas & Bank: ${Kasera.formatRp(sum.totalKasBank)} (Tunai: ${Kasera.formatRp(sum.saldoTunai)}, QRIS/Bank: ${Kasera.formatRp(sum.saldoQRIS)})
 - Pemasukan: ${Kasera.formatRp(sum.totalMasuk)}, Pengeluaran: ${Kasera.formatRp(sum.totalKeluarAll)}
 - Laba Bersih: ${Kasera.formatRp(sum.untungBersih)} (Margin ${sum.marginPct}%)
 - Ambil Uang Pribadi (Prive): ${Kasera.formatRp(sum.totalAmbilPribadi)}
 - Piutang: ${Kasera.formatRp(sum.totalPiutang)}, Utang: ${Kasera.formatRp(sum.totalUtang)}
-- Indikator Internal Kesiapan Administrasi: ${sum.kurScore}/100`;
+- Indikator Internal Kesiapan Administrasi: ${sum.adminScore}/100`;
 
   try {
     const res = await fetch('/api/sera', {

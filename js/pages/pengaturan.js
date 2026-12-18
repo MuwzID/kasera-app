@@ -153,8 +153,8 @@ Kasera.pages.renderPengaturan = function () {
           <div class="setting-title">Trial Kasera Pro (7 Hari Gratis)</div>
           <div class="setting-desc">
             ${proActive
-              ? `Aktif • Sisa ${daysLeft} hari. Buka Kamera Scan Nota AI, Tagih WA &amp; Ekspor KUR`
-              : 'Coba gratis 7 hari fitur Kamera Scan Nota AI, Tagih WA &amp; Ekspor KUR'}
+              ? `Aktif • Sisa ${daysLeft} hari. Buka Kamera Scan Nota AI, Tagih WA &amp; Ekspor Laporan`
+              : 'Coba gratis 7 hari fitur Kamera Scan Nota AI, Tagih WA &amp; Ekspor Laporan'}
           </div>
         </div>
         <label class="switch">
@@ -176,13 +176,13 @@ Kasera.pages.renderPengaturan = function () {
 
       <div class="setting-row">
         <div>
-          <div class="setting-title">Mode Privasi Kasir (Kunci PIN)</div>
+          <div class="setting-title">Mode Privasi PIN (Opsional)</div>
           <div class="setting-desc">
             Sembunyikan saldo &amp; laba bersih, serta kunci hapus nota. Butuh PIN Pemilik untuk menonaktifkan.
           </div>
           ${!isKasirMode ? `
             <button type="button" class="pin-inline-btn" onclick="Kasera.openPinModal('change')">
-              Atur PIN Pemilik (Bawaan: 1234)
+              Atur PIN Pemilik (Demo: 1234)
             </button>
           ` : `
             <div style="font-size:11px; color:#1261C9; font-weight:700; margin-top:4px;">
@@ -202,7 +202,7 @@ Kasera.pages.renderPengaturan = function () {
       <div class="section-head">
         <div>
           <span class="section-title inline-title-ico">${Kasera.icon('tim', 19)} Pengguna &amp; Peran</span>
-          <div style="font-size: 11px; color: var(--slate-500); margin-top:2px;">Kelola karyawan, peran akses &amp; gaji</div>
+          <div style="font-size: 11px; color: var(--slate-500); margin-top:2px;">Opsional untuk usaha dibantu 1 keluarga/asisten</div>
         </div>
         <button class="btn btn-outline btn-sm" onclick="Kasera.openStaffModal()">+ Tambah</button>
       </div>
@@ -215,11 +215,11 @@ Kasera.pages.renderPengaturan = function () {
                 ${Kasera.escapeHtml(s.name)} <span style="font-weight:600; color:var(--blue-600);">• ${Kasera.escapeHtml(s.role)}</span>
               </div>
               <div style="font-size: 11px; color: var(--slate-500); margin-top:2px;">
-                ${Kasera.escapeHtml(s.access)}${s.salary > 0 ? ` • Gaji ${Kasera.formatRp(s.salary)}/bln` : ''}
+                ${Kasera.escapeHtml(s.access)}${s.salary > 0 ? ` • Upah ${Kasera.formatRp(s.salary)}/bln` : ''}
               </div>
             </div>
             ${s.salary > 0
-              ? `<button class="btn btn-primary btn-sm" onclick="Kasera.payStaffSalary('${s.id}')">Catat Gaji</button>`
+              ? `<button class="btn btn-primary btn-sm" onclick="Kasera.payStaffSalary('${s.id}')">Catat Upah</button>`
               : '<span class="badge badge-blue">Admin</span>'}
           </div>
         `).join('')}

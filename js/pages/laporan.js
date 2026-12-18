@@ -32,7 +32,7 @@ Kasera.pages.renderLaporan = function () {
         </div>
         <h3 style="margin-bottom: 6px;">Laporan Khusus Pemilik</h3>
         <p style="font-size: 13px; color: var(--slate-500); line-height: 1.5; margin-bottom: 16px;">
-          Saat Mode Kasir aktif, karyawan tidak dapat melihat total laba bersih, rincian penyusutan alat, atau mengekspor laporan.
+          Saat Mode Privasi PIN aktif, total laba bersih, rincian penyusutan alat, dan ekspor laporan disembunyikan untuk pemilik.
         </p>
         <button class="btn btn-outline btn-sm" onclick="Kasera.switchTab('pengaturan')">
           Kembali ke Lainnya
@@ -48,7 +48,7 @@ Kasera.pages.renderLaporan = function () {
       <div class="card" style="margin-bottom: 14px;">
         <div style="margin-bottom:10px;">
           <div style="font-size: 16px; font-weight: 800;">Laporan Laba Rugi UMKM</div>
-          <div style="font-size: 12px; color: var(--slate-500);">${Kasera.escapeHtml(profile.businessName)} • Desember 2026</div>
+          <div style="font-size: 12px; color: var(--slate-500);">${Kasera.escapeHtml(profile.businessName)} • ${new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</div>
         </div>
 
         <div style="font-size:11px; font-weight:700; color:var(--slate-400); letter-spacing:0.6px; margin-top:6px;">PEMASUKAN</div>
@@ -67,7 +67,7 @@ Kasera.pages.renderLaporan = function () {
           <span>(${Kasera.formatRp(sum.operasional)})</span>
         </div>
         <div class="report-row">
-          <span>Gaji Karyawan</span>
+          <span>Upah Bantuan Usaha</span>
           <span>(${Kasera.formatRp(sum.gaji)})</span>
         </div>
         <div class="report-row" style="background:#EFF6FF; padding:8px 10px; border-radius:10px; margin:4px 0;">
@@ -152,16 +152,16 @@ Kasera.pages.renderLaporan = function () {
       </div>
     `;
   } else {
-    const statusText = sum.kurScore >= 75 ? 'Administrasi Rapi' : 'Perlu Perapihan Kas';
+    const statusText = sum.adminScore >= 75 ? 'Administrasi Rapi' : 'Perlu Perapihan Kas';
     bodyHtml = `
       <div class="hero-kas-card" style="cursor:default;">
         <div style="font-size: 12.5px; opacity: 0.9; font-weight: 600;">Indikator Internal Kesiapan Administrasi</div>
         <div style="display:flex; align-items:baseline; gap:8px; margin-top:4px;">
-          <span style="font-size: 38px; font-weight: 800;">${sum.kurScore}</span>
+          <span style="font-size: 38px; font-weight: 800;">${sum.adminScore}</span>
           <span style="font-size: 14px; opacity: 0.9; font-weight: 700;">/ 100 • ${statusText}</span>
         </div>
         <div class="kur-meter">
-          <div class="kur-meter-fill" style="width: ${sum.kurScore}%;"></div>
+          <div class="kur-meter-fill" style="width: ${sum.adminScore}%;"></div>
         </div>
         <div style="font-size: 11.5px; opacity: 0.92;">
           Dihitung dari konsistensi catatan harian, laba bersih setelah penyusutan, pemisahan uang pribadi, dan status piutang.
@@ -177,7 +177,7 @@ Kasera.pages.renderLaporan = function () {
           <div style="background:#EFF6FF; border-radius:14px; padding:14px; margin-bottom:12px;">
             <div style="font-size:12px; font-weight:700; color:var(--blue-600);">Status Kerapian Catatan Usaha</div>
             <div style="font-size:12.5px; color:var(--navy-700); margin-top:4px; line-height:1.45;">
-              Indikator ini adalah penilaian internal untuk membantu merapikan laporan bulanan usaha. Keputusan pembiayaan atau kredit sepenuhnya menjadi kewenangan lembaga keuangan/bank.
+              Indikator ini adalah penilaian internal untuk membantu memantau kerapian pencatatan dan arsip laporan bulanan usaha Anda.
             </div>
           </div>
           <div class="list-stack" style="gap:7px; font-size:12.5px; color:var(--navy-700);">
@@ -202,7 +202,7 @@ Kasera.pages.renderLaporan = function () {
     <div class="pill-row" style="margin-bottom: 14px;">
       <button class="pill ${reportTab === 'laba' ? 'active' : ''}" onclick="Kasera.setReportTab('laba')">Laba Rugi</button>
       <button class="pill ${reportTab === 'arus' ? 'active' : ''}" onclick="Kasera.setReportTab('arus')">Arus Kas</button>
-      <button class="pill ${reportTab === 'kur' ? 'active' : ''}" onclick="Kasera.setReportTab('kur')">Kesiapan Admin</button>
+      <button class="pill ${reportTab === 'admin' ? 'active' : ''}" onclick="Kasera.setReportTab('admin')">Kesiapan Admin</button>
     </div>
     ${bodyHtml}
   `;

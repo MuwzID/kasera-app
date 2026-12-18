@@ -194,6 +194,7 @@
           </ul>
           <button type="button" class="btn btn-primary btn-block">Mulai Trial 7 Hari Gratis</button>
         </div>
+      </div>
 
       <div class="plan-footer-link">
         Sudah punya akun?
@@ -811,23 +812,23 @@
       </div>
     </div>
 
-    <!-- MODAL: TAMBAH KARYAWAN / PERAN -->
+    <!-- MODAL: TAMBAH ANGGOTA / BANTUAN KELUARGA (OPSIONAL) -->
     <div id="staffModal" class="modal-backdrop hidden" onclick="if(event.target===this) Kasera.closeModal('staffModal')">
       <form class="modal-sheet" onsubmit="Kasera.submitStaff(event)">
         <div class="sheet-handle"></div>
         <div class="sheet-header">
-          <span class="sheet-title">Tambah Pengguna &amp; Peran</span>
+          <span class="sheet-title">Tambah Bantuan Usaha (Opsional)</span>
         </div>
         <div class="input-group">
-          <label class="input-label" for="stfName">Nama Karyawan</label>
+          <label class="input-label" for="stfName">Nama Anggota / Asisten</label>
           <input id="stfName" class="input-field" placeholder="Contoh: Budi" required />
         </div>
         <div class="input-group">
           <label class="input-label" for="stfRole">Peran</label>
-          <input id="stfRole" class="input-field" value="Kasir Harian" required />
+          <input id="stfRole" class="input-field" value="Bantuan Keluarga" required />
         </div>
         <div class="input-group">
-          <label class="input-label" for="stfSalary">Gaji Bulanan (Rp)</label>
+          <label class="input-label" for="stfSalary">Upah Bulanan (Opsional, Rp)</label>
           <input id="stfSalary" type="number" class="input-field" placeholder="Contoh: 1200000" />
         </div>
         <div class="grid-2">
@@ -850,7 +851,7 @@
           <strong>2. Kelola Penjualan &amp; Pembelian:</strong> Buat faktur, pantau jatuh tempo, dan tandai lunas 1 klik.<br/>
           <strong>3. Pisahkan Uang Pribadi:</strong> Pilih kategori <em>Ambil Uang Pribadi</em> saat ambil uang usaha untuk kebutuhan rumah.<br/>
           <strong>4. Stok &amp; Penyusutan:</strong> Atur stok barang dagang dan % penyusutan alat di menu Lainnya.<br/>
-          <strong>5. Mode Privasi Kasir:</strong> Aktifkan di Pengaturan saat HP dipegang karyawan agar laba bersih &amp; tombol hapus terkunci PIN Pemilik.
+          <strong>5. Mode Privasi PIN (Opsional):</strong> Aktifkan di Pengaturan saat HP dipakai bersama keluarga/asisten agar saldo, laba &amp; tombol hapus terkunci.
         </div>
         <button class="btn btn-primary btn-block" onclick="Kasera.closeModal('guideModal')">Siap Dicoba!</button>
       </div>
@@ -867,7 +868,7 @@
         <div class="card" style="font-size:12.5px; line-height:1.65; color:var(--navy-700); margin-bottom:14px;">
           <p style="margin-bottom:8px;"><strong>1. Kepemilikan Data Usaha:</strong> Seluruh catatan penjualan, pembelian, kas, utang-piutang, dan stok sepenuhnya milik pengguna UMKM.</p>
           <p style="margin-bottom:8px;"><strong>2. Perlindungan Privasi:</strong> Kasera tidak menjual atau membagikan data keuangan pribadi pengguna ke pihak ketiga tanpa persetujuan pemilik akun.</p>
-          <p style="margin-bottom:8px;"><strong>3. Keamanan Akses:</strong> Mode Privasi Kasir (Kunci PIN) dan Audit Log menjaga catatan usaha dari penghapusan tanpa izin.</p>
+          <p style="margin-bottom:8px;"><strong>3. Penyimpanan &amp; Keamanan Prototipe:</strong> Pada versi prototipe ini data disimpan lokal di perangkat (browser). Gunakan fitur Cadangkan Data (.json) secara berkala; Mode Privasi PIN &amp; Audit Log membantu menjaga tampilan catatan saat HP dipakai bersama.</p>
           <p><strong>4. Hak Pengguna:</strong> Pengguna bebas mengunduh laporan keuangannya (PDF/Excel) dan menghapus data kapan saja.</p>
         </div>
         <button class="btn btn-primary btn-block" onclick="Kasera.closeModal('privacyModal')">Mengerti</button>
@@ -888,7 +889,7 @@
           • <strong>Scan Nota Lokal (OCR):</strong> Foto struk belanja, nominal terbaca langsung di perangkat.<br />
           • <strong>Laporan Laba Rugi &amp; Ekspor PDF/Excel:</strong> Rekap rapi untuk arsip administrasi usaha.<br />
           • <strong>Ingatkan Pelanggan via WA:</strong> Kirim pengingat tagihan jatuh tempo 1 klik.<br />
-          • <strong>Sera AI &amp; Mode Privasi PIN:</strong> Kuota fair-use (s.d. 100 chat/bln) + kunci privasi kasir.
+          • <strong>Sera AI &amp; Mode Privasi PIN:</strong> Kuota fair-use (s.d. 100 chat/bln) + kunci privasi PIN.
         </div>
 
         <button class="btn btn-yellow btn-block" onclick="Kasera.activateProTrial()">
@@ -900,10 +901,11 @@
         <button class="btn btn-outline btn-block" style="margin-top: 8px;" onclick="Kasera.closeModal('proModal')">
           Nanti Saja
         </button>
-      </div>
     </div>
+  </div>
+</div>
 
-  <script src="js/data.js"></script>
+<script src="js/data.js"></script>
   <script src="js/state.js"></script>
   <script src="js/components.js"></script>
   <script src="js/pages/beranda.js"></script>

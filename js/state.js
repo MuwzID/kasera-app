@@ -246,21 +246,15 @@ Kasera.getSummary = function () {
   const totalDueAmount = totalOverdueSales + totalOverduePurchases;
   const notifCount = totalDueCount + lowStockItems.length + pendingBank.length;
 
-  let kurScore = 0;
-  let plafonAman = 0;
+  let adminScore = 0;
   if (transactions.length > 0) {
-    kurScore = 52;
-    if (transactions.length >= 5) kurScore += 12;
-    if (untungBersih > 0) kurScore += 14;
-    if (totalAmbilPribadi > 0) kurScore += 8;
-    if (totalPenyusutan > 0) kurScore += 6;
-    if (overdueSales.length <= 1) kurScore += 6;
-    kurScore = Math.min(96, Math.max(35, kurScore));
-
-    plafonAman = Math.max(
-      5000000,
-      Math.round((Math.max(untungBersih, 1500000) * 0.3 * 24) / 500000) * 500000
-    );
+    adminScore = 52;
+    if (transactions.length >= 5) adminScore += 12;
+    if (untungBersih > 0) adminScore += 14;
+    if (totalAmbilPribadi > 0) adminScore += 8;
+    if (totalPenyusutan > 0) adminScore += 6;
+    if (overdueSales.length <= 1) adminScore += 6;
+    adminScore = Math.min(96, Math.max(35, adminScore));
   }
 
   return {
@@ -290,7 +284,6 @@ Kasera.getSummary = function () {
     totalStokNilai,
     pendingBank,
     notifCount,
-    kurScore,
-    plafonAman
+    adminScore
   };
 };
